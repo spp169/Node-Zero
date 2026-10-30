@@ -1,0 +1,24 @@
+============================================================
+NODE ZERO: GPU ENVIRONMENT DIAGNOSTICS
+============================================================
+Python version: 3.12.13 | packaged by conda-forge | (main, Mar  5 2026, 16:50:00) [GCC 14.3.0]
+Platform: Linux-6.4.0-150600.23.135_15.0.45-cray_shasta_c-x86_64-with-glibc2.38
+
+PyTorch version: 2.13.0+cu130
+CUDA available: True
+PyTorch CUDA version: 13.0
+Visible GPU count: 1
+
+GPU 0: NVIDIA A100-SXM4-80GB
+Total memory: 79.25 GiB
+
+NCCL available: True
+
+GPU MATRIX MULTIPLICATION BENCHMARK
+Matrix size: 4096 x 4096
+Iterations: 20
+Total time: 0.1448 seconds
+Average iteration: 7.24 ms
+Peak allocated GPU memory: 0.26 GiB
+
+Diagnostics completed successfully.
