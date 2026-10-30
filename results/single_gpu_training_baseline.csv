@@ -1,0 +1,2 @@
+device,batch_size,warmup_steps,benchmark_steps,total_elapsed_seconds,average_step_ms,median_step_ms,throughput_samples_per_second,peak_memory_gib,final_loss
+NVIDIA A100-SXM4-80GB,512,20,200,0.34102374900248833,1.7043379100505263,1.7030809976859018,300272.3426140413,0.13549375534057617,2.308927536010742
