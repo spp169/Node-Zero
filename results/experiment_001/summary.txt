@@ -1,0 +1,30 @@
+NODE ZERO - EXPERIMENT 001
+Date: 2026-10-31
+
+SLURM Job ID: 60620649
+Status: COMPLETED
+
+Model: Price Transformer
+Parameters: 2121474
+GPU: NVIDIA A100-SXM4-80GB
+GPUs allocated: 1
+Epochs: 5
+
+Training runtime: 17.62 seconds
+SLURM allocation duration: 128 seconds
+Allocated GPU-hours: 0.03556
+
+Epoch 1: Train loss 0.7026, Val loss 0.6930, Accuracy 0.5276
+Epoch 2: Train loss 0.6943, Val loss 0.6990, Accuracy 0.4784
+Epoch 3: Train loss 0.6917, Val loss 0.6888, Accuracy 0.5517
+Epoch 4: Train loss 0.6912, Val loss 0.6960, Accuracy 0.5303
+Epoch 5: Train loss 0.6893, Val loss 0.6966, Accuracy 0.5014
+
+Peak PyTorch memory: 0.15 GiB
+Average GPU utilization: NOT MEASURED
+
+Notes:
+- First successful single-GPU training run.
+- Validation majority-class baseline approximately 55.5%.
+- Current model has not demonstrated improvement over that baseline.
+- Historical-adjustment/leakage audit remains outstanding.
