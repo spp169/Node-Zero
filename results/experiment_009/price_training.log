@@ -1,0 +1,27 @@
+/global/u2/s/shiv340/Node-Zero/models/multimodal_transformer.py:41: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.market_encoder = nn.TransformerEncoder(
+Mode: price
+Device: cuda
+Training samples: 296
+Validation samples: 124
+Training-majority class: 0
+Validation majority baseline: 0.41129031777381897
+Epoch 01 | train_loss=0.7075 | val_loss=0.7268 | val_accuracy=48.39%
+Epoch 02 | train_loss=0.6750 | val_loss=0.7518 | val_accuracy=44.35%
+Epoch 03 | train_loss=0.6593 | val_loss=0.7756 | val_accuracy=45.97%
+Epoch 04 | train_loss=0.6414 | val_loss=0.7674 | val_accuracy=43.55%
+Epoch 05 | train_loss=0.6254 | val_loss=0.7394 | val_accuracy=49.19%
+Epoch 06 | train_loss=0.6127 | val_loss=0.8094 | val_accuracy=45.97%
+Epoch 07 | train_loss=0.5838 | val_loss=0.7591 | val_accuracy=48.39%
+Epoch 08 | train_loss=0.5567 | val_loss=0.8295 | val_accuracy=46.77%
+Epoch 09 | train_loss=0.5422 | val_loss=0.8233 | val_accuracy=47.58%
+Epoch 10 | train_loss=0.4977 | val_loss=0.7390 | val_accuracy=50.81%
+Epoch 11 | train_loss=0.4567 | val_loss=0.9508 | val_accuracy=45.97%
+Epoch 12 | train_loss=0.4449 | val_loss=0.8288 | val_accuracy=48.39%
+Epoch 13 | train_loss=0.4150 | val_loss=0.9451 | val_accuracy=45.97%
+Epoch 14 | train_loss=0.3835 | val_loss=0.9925 | val_accuracy=46.77%
+Epoch 15 | train_loss=0.3500 | val_loss=0.9391 | val_accuracy=50.00%
+Best validation loss: 0.72679
+Training/evaluation runtime: 2.59 s
+Test set was not evaluated.
+Training completed
