@@ -1,0 +1,34 @@
+NODE ZERO - EXPERIMENT 006
+Date: October 31, 2026
+SLURM allocation: 60621725
+
+Hardware:
+  Compute nodes: 4
+  GPUs: 16 NVIDIA A100
+  Distributed backend: NCCL
+
+Training configuration:
+  Model: PriceTransformer (~2.12M parameters)
+  Dataset: FNSPID market training set
+  Training samples: 26700
+  Global batch: 384
+  Per-GPU batch: 24
+  Epochs: 5
+
+Results:
+  Distributed runtime: 4.859 seconds
+  Final training loss: 0.6902
+  Peak GPU memory (rank 0): 0.091 GiB
+  DDP training completed successfully.
+
+Same-batch comparison:
+  12 GPUs, batch 384: 4.073 seconds
+  16 GPUs, batch 384: 4.859 seconds
+  16-GPU run was approximately 19.3% slower.
+
+Limitations:
+  GPU utilization was not measured.
+  NCCL communication time was not isolated.
+  No separate warmup or repeated trials.
+  DistributedSampler can pad training samples.
+  The 1/4/8 GPU experiments used a different global batch.
