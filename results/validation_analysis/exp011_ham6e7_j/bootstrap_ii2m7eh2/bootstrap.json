@@ -1,0 +1,52 @@
+{
+  "source": "results/validation_analysis/exp011_ham6e7_j/predictions.csv",
+  "source_sha256": "652adc4fc79570ed9c981ac0d7ba3c633c45905bda5b982c3c4bcfc1523ae853",
+  "numpy_version": "2.4.4",
+  "random_seed": 42,
+  "replicates": 5000,
+  "method": "Circular date-block bootstrap; stocks and seeds kept together",
+  "groups": {
+    "ALL": {
+      "dates": 63,
+      "gain_percentage_points": 2.53968253968254,
+      "intervals": {
+        "5": [
+          -3.1746031746031744,
+          8.88888888888889
+        ],
+        "10": [
+          -2.543650793650793,
+          8.099206349206293
+        ]
+      }
+    },
+    "AAPL": {
+      "dates": 63,
+      "gain_percentage_points": 7.301587301587302,
+      "intervals": {
+        "5": [
+          0.3174603174603182,
+          15.555555555555559
+        ],
+        "10": [
+          0.6269841269841292,
+          15.555555555555555
+        ]
+      }
+    },
+    "MSFT": {
+      "dates": 63,
+      "gain_percentage_points": -2.222222222222222,
+      "intervals": {
+        "5": [
+          -11.11111111111111,
+          6.984126984126983
+        ],
+        "10": [
+          -9.523809523809522,
+          5.079365079365079
+        ]
+      }
+    }
+  }
+}
