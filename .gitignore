@@ -13,3 +13,5 @@ checkpoints/
 *.hdf5
 slurm-*.out
 slurm-*.err
+
+.DS_Store
