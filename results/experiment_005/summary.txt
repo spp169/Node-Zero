@@ -1,0 +1,29 @@
+NODE ZERO - EXPERIMENT 005
+Date: October 31, 2026
+SLURM allocation: 60621628
+
+Hardware:
+  Compute nodes: 3
+  Total GPUs: 12 NVIDIA A100
+  Distributed backend: NCCL
+
+Training configuration:
+  Model: PriceTransformer (~2.12M parameters)
+  Dataset: FNSPID market training set
+  Dataset samples: 26700
+  Global batch: 384
+  Per-GPU batch: 32
+  Epochs: 5
+
+Results:
+  Distributed runtime: 4.073 seconds
+  Final training loss: 0.6912
+  Peak GPU memory (rank 0): 0.107 GiB
+  DDP training completed successfully.
+
+Notes:
+  First successful 12-GPU run across 3 nodes.
+  Previous 1/4/8 GPU runs used global batch 256.
+  Direct strong-scaling comparison requires matched batch sizes.
+  No separate GPU utilization or communication profiling.
+  No separate benchmark warmup.
