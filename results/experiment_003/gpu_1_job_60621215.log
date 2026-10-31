@@ -1,0 +1,15 @@
+=== NODE ZERO DDP TRAINING ===
+GPUs: 1
+Global batch: 256
+Per-GPU batch: 256
+Dataset samples: 26700
+/global/common/software/nersc9/pytorch/2.13.0/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+Epoch 1: train_loss=0.7034
+Epoch 2: train_loss=0.6936
+Epoch 3: train_loss=0.6927
+Epoch 4: train_loss=0.6913
+Epoch 5: train_loss=0.6901
+Distributed runtime: 7.827s
+Peak GPU memory: 0.514 GiB
+DDP training completed

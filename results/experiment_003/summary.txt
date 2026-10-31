@@ -1,0 +1,29 @@
+NODE ZERO - EXPERIMENT 003
+Date: October 31, 2026
+SLURM allocation: 60621215
+Hardware: NVIDIA A100 GPUs
+Dataset: FNSPID market training set
+Model: PriceTransformer (~2.12M parameters)
+Epochs: 5
+Global batch size: 256
+
+1 GPU:
+  Training runtime: 7.827 seconds
+  Final training loss: 0.6901
+  Peak GPU memory (rank 0): 0.514 GiB
+
+4 GPUs:
+  Training runtime: 5.524 seconds
+  Final training loss: 0.6895
+  Peak GPU memory (rank 0): 0.170 GiB
+
+Preliminary strong-scaling speedup: 1.417x
+Preliminary scaling efficiency: 35.4%
+Training time reduction: 29.4%
+
+Notes:
+- Same model, dataset, epochs, and nominal global batch.
+- DistributedSampler pads samples on the 4-GPU run.
+- No separate warmup or GPU utilization profiling.
+- Runtime is the measured training loop, not entire SLURM step.
+- Results are preliminary; communication overhead is not isolated.
