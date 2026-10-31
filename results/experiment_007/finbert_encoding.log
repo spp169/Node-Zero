@@ -1,0 +1,23 @@
+Unique articles: 11637
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 10535.26it/s]
+[transformers] [1mBertModel LOAD REPORT[0m from: /pscratch/sd/s/shiv340/node-zero/models/finbert
+Key               | Status     |  | 
+------------------+------------+--+-
+classifier.weight | UNEXPECTED |  | 
+classifier.bias   | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+GPU: NVIDIA A100-SXM4-80GB
+Embedding dimension: 768
+Encoded 1,600 / 11,637
+Encoded 3,200 / 11,637
+Encoded 4,800 / 11,637
+Encoded 6,400 / 11,637
+Encoded 8,000 / 11,637
+Encoded 9,600 / 11,637
+Encoded 11,200 / 11,637
+Saved embeddings: /pscratch/sd/s/shiv340/node-zero/data/processed/multimodal/finbert_embeddings.npz
+Saved article keys: /pscratch/sd/s/shiv340/node-zero/data/processed/multimodal/finbert_article_keys.json
+Shape: (11637, 768)
+FinBERT encoding completed
