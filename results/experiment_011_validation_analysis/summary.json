@@ -1,0 +1,252 @@
+{
+  "price": {
+    "mean_per_stock_accuracy": 0.5555555555555556,
+    "per_seed_stock_metrics": [
+      {
+        "checkpoint": "price_seed123_best.pt",
+        "mode": "price",
+        "seed": 123,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.5555555555555556,
+        "tn": 1,
+        "fp": 28,
+        "fn": 0,
+        "tp": 34
+      },
+      {
+        "checkpoint": "price_seed123_best.pt",
+        "mode": "price",
+        "seed": 123,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5238095238095238,
+        "tn": 8,
+        "fp": 21,
+        "fn": 9,
+        "tp": 25
+      },
+      {
+        "checkpoint": "price_seed2026_best.pt",
+        "mode": "price",
+        "seed": 2026,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.5714285714285714,
+        "tn": 5,
+        "fp": 24,
+        "fn": 3,
+        "tp": 31
+      },
+      {
+        "checkpoint": "price_seed2026_best.pt",
+        "mode": "price",
+        "seed": 2026,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5873015873015873,
+        "tn": 13,
+        "fp": 16,
+        "fn": 10,
+        "tp": 24
+      },
+      {
+        "checkpoint": "price_seed42_best.pt",
+        "mode": "price",
+        "seed": 42,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.5714285714285714,
+        "tn": 2,
+        "fp": 27,
+        "fn": 0,
+        "tp": 34
+      },
+      {
+        "checkpoint": "price_seed42_best.pt",
+        "mode": "price",
+        "seed": 42,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5555555555555556,
+        "tn": 8,
+        "fp": 21,
+        "fn": 7,
+        "tp": 27
+      },
+      {
+        "checkpoint": "price_seed456_best.pt",
+        "mode": "price",
+        "seed": 456,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.5873015873015873,
+        "tn": 5,
+        "fp": 24,
+        "fn": 2,
+        "tp": 32
+      },
+      {
+        "checkpoint": "price_seed456_best.pt",
+        "mode": "price",
+        "seed": 456,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5238095238095238,
+        "tn": 16,
+        "fp": 13,
+        "fn": 17,
+        "tp": 17
+      },
+      {
+        "checkpoint": "price_seed789_best.pt",
+        "mode": "price",
+        "seed": 789,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.5396825396825397,
+        "tn": 0,
+        "fp": 29,
+        "fn": 0,
+        "tp": 34
+      },
+      {
+        "checkpoint": "price_seed789_best.pt",
+        "mode": "price",
+        "seed": 789,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5396825396825397,
+        "tn": 11,
+        "fp": 18,
+        "fn": 11,
+        "tp": 23
+      }
+    ]
+  },
+  "multimodal": {
+    "mean_per_stock_accuracy": 0.5809523809523809,
+    "per_seed_stock_metrics": [
+      {
+        "checkpoint": "multimodal_seed123_best.pt",
+        "mode": "multimodal",
+        "seed": 123,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.6031746031746031,
+        "tn": 6,
+        "fp": 23,
+        "fn": 2,
+        "tp": 32
+      },
+      {
+        "checkpoint": "multimodal_seed123_best.pt",
+        "mode": "multimodal",
+        "seed": 123,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.4603174603174603,
+        "tn": 10,
+        "fp": 19,
+        "fn": 15,
+        "tp": 19
+      },
+      {
+        "checkpoint": "multimodal_seed2026_best.pt",
+        "mode": "multimodal",
+        "seed": 2026,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.6507936507936508,
+        "tn": 11,
+        "fp": 18,
+        "fn": 4,
+        "tp": 30
+      },
+      {
+        "checkpoint": "multimodal_seed2026_best.pt",
+        "mode": "multimodal",
+        "seed": 2026,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.49206349206349204,
+        "tn": 14,
+        "fp": 15,
+        "fn": 17,
+        "tp": 17
+      },
+      {
+        "checkpoint": "multimodal_seed42_best.pt",
+        "mode": "multimodal",
+        "seed": 42,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.7301587301587301,
+        "tn": 15,
+        "fp": 14,
+        "fn": 3,
+        "tp": 31
+      },
+      {
+        "checkpoint": "multimodal_seed42_best.pt",
+        "mode": "multimodal",
+        "seed": 42,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5555555555555556,
+        "tn": 13,
+        "fp": 16,
+        "fn": 12,
+        "tp": 22
+      },
+      {
+        "checkpoint": "multimodal_seed456_best.pt",
+        "mode": "multimodal",
+        "seed": 456,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.6666666666666666,
+        "tn": 9,
+        "fp": 20,
+        "fn": 1,
+        "tp": 33
+      },
+      {
+        "checkpoint": "multimodal_seed456_best.pt",
+        "mode": "multimodal",
+        "seed": 456,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5238095238095238,
+        "tn": 14,
+        "fp": 15,
+        "fn": 15,
+        "tp": 19
+      },
+      {
+        "checkpoint": "multimodal_seed789_best.pt",
+        "mode": "multimodal",
+        "seed": 789,
+        "ticker": "AAPL",
+        "samples": 63,
+        "accuracy": 0.5396825396825397,
+        "tn": 0,
+        "fp": 29,
+        "fn": 0,
+        "tp": 34
+      },
+      {
+        "checkpoint": "multimodal_seed789_best.pt",
+        "mode": "multimodal",
+        "seed": 789,
+        "ticker": "MSFT",
+        "samples": 63,
+        "accuracy": 0.5873015873015873,
+        "tn": 9,
+        "fp": 20,
+        "fn": 6,
+        "tp": 28
+      }
+    ]
+  }
+}
