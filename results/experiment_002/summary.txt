@@ -1,0 +1,36 @@
+NODE ZERO - EXPERIMENT 002
+Date: 2026-10-31
+
+Job ID: 60620859
+Status: COMPLETED
+Node: nid200305
+
+Model: PriceTransformer
+Framework: PyTorch DistributedDataParallel
+Communication backend: NCCL
+
+GPUs: 4 NVIDIA A100-SXM4-80GB
+Nodes: 1
+Global batch size: 256
+Per-GPU batch size: 64
+Training samples: 26700
+Epochs: 5
+
+Epoch 1 loss: 0.7024
+Epoch 2 loss: 0.6938
+Epoch 3 loss: 0.6929
+Epoch 4 loss: 0.6918
+Epoch 5 loss: 0.6895
+
+Measured training runtime: 5.589 seconds
+Peak allocated GPU memory (rank 0): 0.163 GiB
+
+SLURM allocation: 100 seconds
+Allocated GPU-hours: 0.1111
+Average GPU utilization: NOT MEASURED
+
+Notes:
+- Successful 4-GPU DDP training.
+- Each rank processed data using DistributedSampler.
+- NCCL synchronized model gradients.
+- This is not yet a controlled strong-scaling comparison.
