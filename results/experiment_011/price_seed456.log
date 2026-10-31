@@ -1,0 +1,42 @@
+/global/u2/s/shiv340/Node-Zero/models/multimodal_transformer.py:41: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.market_encoder = nn.TransformerEncoder(
+Trainable parameters: 177666
+Mode: price
+Device: cuda
+Training samples: 544
+Validation samples: 126
+Training-majority class: 0
+Validation majority baseline: 0.460317462682724
+Epoch 01 | train_loss=0.7095 | val_loss=0.6980 | val_accuracy=52.38%
+Epoch 02 | train_loss=0.6970 | val_loss=0.6965 | val_accuracy=53.17%
+Epoch 03 | train_loss=0.6899 | val_loss=0.6956 | val_accuracy=51.59%
+Epoch 04 | train_loss=0.6860 | val_loss=0.6949 | val_accuracy=50.00%
+Epoch 05 | train_loss=0.6842 | val_loss=0.6921 | val_accuracy=50.79%
+Epoch 06 | train_loss=0.6777 | val_loss=0.6924 | val_accuracy=51.59%
+Epoch 07 | train_loss=0.6916 | val_loss=0.6922 | val_accuracy=50.79%
+Epoch 08 | train_loss=0.6834 | val_loss=0.6906 | val_accuracy=52.38%
+Epoch 09 | train_loss=0.6778 | val_loss=0.6903 | val_accuracy=53.17%
+Epoch 10 | train_loss=0.6812 | val_loss=0.6902 | val_accuracy=54.76%
+Epoch 11 | train_loss=0.6729 | val_loss=0.6898 | val_accuracy=54.76%
+Epoch 12 | train_loss=0.6736 | val_loss=0.6894 | val_accuracy=54.76%
+Epoch 13 | train_loss=0.6671 | val_loss=0.6884 | val_accuracy=55.56%
+Epoch 14 | train_loss=0.6695 | val_loss=0.6890 | val_accuracy=54.76%
+Epoch 15 | train_loss=0.6668 | val_loss=0.6895 | val_accuracy=53.97%
+Epoch 16 | train_loss=0.6689 | val_loss=0.6882 | val_accuracy=53.97%
+Epoch 17 | train_loss=0.6651 | val_loss=0.6875 | val_accuracy=56.35%
+Epoch 18 | train_loss=0.6581 | val_loss=0.6873 | val_accuracy=54.76%
+Epoch 19 | train_loss=0.6598 | val_loss=0.6883 | val_accuracy=54.76%
+Epoch 20 | train_loss=0.6562 | val_loss=0.6880 | val_accuracy=56.35%
+Epoch 21 | train_loss=0.6588 | val_loss=0.6885 | val_accuracy=56.35%
+Epoch 22 | train_loss=0.6606 | val_loss=0.6872 | val_accuracy=53.17%
+Epoch 23 | train_loss=0.6520 | val_loss=0.6858 | val_accuracy=55.56%
+Epoch 24 | train_loss=0.6502 | val_loss=0.6877 | val_accuracy=54.76%
+Epoch 25 | train_loss=0.6496 | val_loss=0.6887 | val_accuracy=53.97%
+Epoch 26 | train_loss=0.6532 | val_loss=0.6887 | val_accuracy=54.76%
+Epoch 27 | train_loss=0.6471 | val_loss=0.6919 | val_accuracy=53.17%
+Epoch 28 | train_loss=0.6408 | val_loss=0.6914 | val_accuracy=57.94%
+Early stopping at epoch 28
+Best validation loss: 0.68577
+Training/evaluation runtime: 4.39 s
+Test set was not evaluated.
+Training completed
