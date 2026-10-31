@@ -1,0 +1,20 @@
+/global/u2/s/shiv340/Node-Zero/models/multimodal_transformer.py:41: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  self.market_encoder = nn.TransformerEncoder(
+Trainable parameters: 177666
+Mode: price
+Device: cuda
+Training samples: 296
+Validation samples: 124
+Training-majority class: 0
+Validation majority baseline: 0.41129031777381897
+Epoch 01 | train_loss=0.7203 | val_loss=0.6944 | val_accuracy=50.81%
+Epoch 02 | train_loss=0.7075 | val_loss=0.7022 | val_accuracy=45.97%
+Epoch 03 | train_loss=0.6803 | val_loss=0.7143 | val_accuracy=47.58%
+Epoch 04 | train_loss=0.6894 | val_loss=0.7234 | val_accuracy=45.16%
+Epoch 05 | train_loss=0.6937 | val_loss=0.7288 | val_accuracy=45.97%
+Epoch 06 | train_loss=0.6868 | val_loss=0.7311 | val_accuracy=44.35%
+Early stopping at epoch 6
+Best validation loss: 0.69437
+Training/evaluation runtime: 0.83 s
+Test set was not evaluated.
+Training completed
