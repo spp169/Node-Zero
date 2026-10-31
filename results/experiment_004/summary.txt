@@ -1,0 +1,33 @@
+NODE ZERO - EXPERIMENT 004
+Date: October 31, 2026
+SLURM job: 60621482
+
+Configuration:
+  Nodes: 2
+  Total GPUs: 8 NVIDIA A100
+  Distributed backend: NCCL
+  Global batch: 256
+  Per-GPU batch: 32
+  Epochs: 5
+  Dataset samples: 26700
+
+Results:
+  Training runtime: 6.072 seconds
+  Final training loss: 0.6895
+  Peak GPU memory (rank 0): 0.114 GiB
+
+Scaling comparison:
+  1 GPU: 7.827 seconds
+  4 GPUs: 5.524 seconds
+  8 GPUs: 6.072 seconds
+
+  8-GPU speedup versus 1 GPU: 1.289x
+  8-GPU scaling efficiency: 16.1%
+
+Interpretation:
+  Multi-node distributed training completed successfully.
+  8 GPUs were slower than 4 GPUs on this small workload.
+  Communication and synchronization overhead are possible causes.
+  GPU utilization and communication overhead were not measured.
+  Benchmark includes no separate warmup.
+  DistributedSampler may introduce padded samples.
