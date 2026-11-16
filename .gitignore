@@ -13,3 +13,12 @@ checkpoints/
 *.hdf5
 slurm-*.out
 slurm-*.err
+
+# Local Python environment
+.venv/
+
+# Synthetic test data
+data/smoke/
+
+# Generated experiment outputs
+runs/
