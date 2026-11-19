@@ -33,11 +33,14 @@ def load_prices(path, price_col='Close'):
     if not out: raise ValueError(f'No prices found in {path}')
     return out
 
-def convert(old_base, history, out_dir, tickers=('AAPL','MSFT'), price_col='Close'):
+def convert(old_base, history, out_dir, tickers=('AAPL','MSFT'), price_col='Close', stock_ids=(0,1)):
     old_base=Path(old_base);history=Path(history);out_dir=Path(out_dir)
     tickers=tuple(tickers)
     if len(tickers)<2 or len(set(tickers))!=len(tickers):
         raise ValueError('Expected at least two unique tickers')
+    if len(stock_ids)!=len(tickers) or len(set(stock_ids))!=len(stock_ids):
+        raise ValueError('Provide one unique integer stock ID for each ticker')
+    id_to_ticker={str(int(stock_id)):ticker for stock_id,ticker in zip(stock_ids,tickers)}
     prices={s:load_prices(history/f'{s}.csv',price_col) for s in tickers}
     out_dir.mkdir(parents=True,exist_ok=True)
     summary={}
@@ -48,7 +51,13 @@ def convert(old_base, history, out_dir, tickers=('AAPL','MSFT'), price_col='Clos
             if missing:=required-set(z.files): raise ValueError(f'{src}: missing {missing}')
             arrays={k:z[k].copy() for k in required}
         dates=arrays['dates'].astype('datetime64[D]').astype(str)
-        symbols=arrays['stocks'].astype(str)
+        raw_symbols=arrays['stocks'].astype(str)
+        # Experiment 011 uses integer stock IDs: 0=AAPL and 1=MSFT.
+        # Retain support for earlier fixtures that already store ticker names.
+        symbols=np.array([id_to_ticker.get(s, s) for s in raw_symbols])
+        unexpected=set(symbols)-set(tickers)
+        if unexpected:
+            raise ValueError(f'Split {split}: unknown stock IDs/tickers {sorted(unexpected)}; check --stock-ids')
         market,news,mask=(arrays[k] for k in ('market','news','news_mask'))
         if market.ndim!=3 or news.ndim!=3 or mask.shape!=news.shape[:2]:
             raise ValueError(f'Unexpected legacy array shapes: {market.shape} {news.shape} {mask.shape}')
@@ -100,5 +109,6 @@ if __name__=='__main__':
     ap.add_argument('--out',default='data/processed/v3_real')
     ap.add_argument('--tickers',nargs='+',default=['AAPL','MSFT'])
     ap.add_argument('--price-col',default='Close',help='Must match the intended price basis; default raw Close')
+    ap.add_argument('--stock-ids',nargs='+',type=int,default=[0,1],help='Experiment 011 integer IDs aligned with --tickers (default: 0 1)')
     a=ap.parse_args()
-    convert(a.old_base,a.history,a.out,a.tickers,a.price_col)
+    convert(a.old_base,a.history,a.out,a.tickers,a.price_col,a.stock_ids)

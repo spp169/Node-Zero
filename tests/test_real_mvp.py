@@ -36,6 +36,29 @@ def test_real_converter_grouped_and_split_safe(tmp_path):
     with np.load(out/'val.npz') as z:assert z['dates'][0]==np.datetime64('2023-01-13')
 
 
+def test_real_converter_integer_stock_ids(tmp_path):
+    old=tmp_path/'old';old.mkdir();history=tmp_path/'hist';history.mkdir();out=tmp_path/'new'
+    all_dates=[]
+    for split,start in [('train',1),('val',13),('test',25)]:
+        days=(np.datetime64('2023-01-01')+np.arange(start-1,start+11).astype('timedelta64[D]')).astype(str).tolist()
+        all_dates.extend(days)
+        n=len(days)*2
+        np.savez_compressed(old/f'multimodal_{split}_normalized.npz',
+            market=np.ones((n,3,2),dtype='float32'),
+            news=np.ones((n,2,8),dtype='float32'),
+            news_mask=np.ones((n,2),dtype='bool'),
+            dates=np.repeat(np.array(days,dtype='datetime64[D]'),2),
+            stocks=np.tile(np.array([0,1],dtype='int64'),len(days)))
+    for ticker,base in [('AAPL',100),('MSFT',200)]:
+        make_price(history/f'{ticker}.csv',all_dates,base)
+    result=convert(old,history,out,stock_ids=(0,1))
+    assert result['train']['samples']==7
+    with np.load(out/'train.npz') as z:
+        assert z['tickers'].tolist()==['AAPL','MSFT']
+        assert z['market'].shape==(7,2,3,2)
+        assert z['returns_1d'].shape==(7,2)
+
+
 def test_invalid_price_headers(tmp_path):
     p=tmp_path/'bad.csv';p.write_text('Date,Adj Close\n2023-01-01,100\n')
     with pytest.raises(ValueError,match='expected Date and Close'):load_prices(p)
