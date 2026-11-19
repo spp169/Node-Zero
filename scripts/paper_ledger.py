@@ -19,7 +19,7 @@ def read_bars(path):
             if not date:
                 raise ValueError(f'{path}: missing date')
             try:
-                opening, closing = float(row['Open']), float(row['Close'])
+                opening, closing = float(row.get('Open', row.get('open'))), float(row.get('Close', row.get('close')))
             except (KeyError, ValueError) as e:
                 raise ValueError(f'{path}: missing or invalid Open/Close on {date}') from e
             if not all(math.isfinite(x) and x > 0 for x in (opening, closing)) or date in bars:
