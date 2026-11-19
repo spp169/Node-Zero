@@ -1,0 +1,4 @@
+# Install this only on the Mac, NOT Perlmutter compute nodes.
+streamlit
+pandas
+yfinance
