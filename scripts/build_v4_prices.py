@@ -1,7 +1,7 @@
 """Build chronological multi-stock price-only inputs for NodeZero v3.
 
 Does not use news. All news embeddings are ZERO and news_mask is FALSE.
-Uses unadjusted stock OHLCV; windows involving split days are excluded.
+Default excludes split windows. Optional validated split-adjusted OHLCV mode.
 The selected currently-listed ticker universe has survivorship bias.
 """
 import argparse
@@ -54,12 +54,39 @@ def make_features(df):
     return out[FEATURES].to_numpy(dtype=np.float32)
 
 
-def build(input_dir,out_dir,tickers,window=30,train_end='2024-01-01',val_end='2025-01-01',test_end='2026-01-01'):
+def validate_split_adjustment(stocks, tickers, max_abs_log_jump=0.30):
+    """Reject major split-day discontinuities before retaining split windows.
+
+    This is a sanity check, NOT proof that all corporate actions are adjusted.
+    """
+    report = {}
+    suspicious = []
+    for ticker in tickers:
+        df = stocks[ticker]
+        report[ticker] = []
+        for idx in np.flatnonzero(df['split'].to_numpy() != 0):
+            event = {'date': str(df.index[idx]), 'ratio': float(df['split'].iloc[idx])}
+            if idx == 0:
+                suspicious.append((ticker, event['date'], 'missing previous bar'))
+            else:
+                jump = float(np.log(df['close'].iloc[idx] / df['close'].iloc[idx-1]))
+                event['event_log_return'] = jump
+                if not np.isfinite(jump) or abs(jump) > max_abs_log_jump:
+                    suspicious.append((ticker, event['date'], f'large event log return {jump:.3f}'))
+            report[ticker].append(event)
+    if suspicious:
+        raise ValueError('Possible unadjusted split prices; refusing to build. '+str(suspicious[:15]))
+    return report
+
+
+def build(input_dir,out_dir,tickers,window=30,train_end='2024-01-01',val_end='2025-01-01',test_end='2026-01-01',split_policy='exclude'):
+    if split_policy not in ('exclude','validate-adjusted'):raise ValueError('invalid split policy')
     if not (train_end<val_end<test_end):raise ValueError('split dates must increase')
     if window<30:raise ValueError('window must be at least 30 for 30-session indicators')
     tickers=list(tickers)
     if not tickers or len(set(tickers))!=len(tickers):raise ValueError('tickers must be unique and nonempty')
     stocks={t:read_stock(Path(input_dir)/f'{t}.csv') for t in tickers}
+    split_audit=(validate_split_adjustment(stocks,tickers) if split_policy=='validate-adjusted' else {})
     common=sorted(set.intersection(*(set(x.index) for x in stocks.values())))
     if not common:raise ValueError('no common dates')
     # All prediction targets and windows use each stock's own exact daily bar index;
@@ -81,7 +108,7 @@ def build(input_dir,out_dir,tickers,window=30,train_end='2024-01-01',val_end='20
             df=stocks[t]; loc=lookup[t];idx=loc[day]
             # Enforce identical shared calendar across lookback and five future sessions.
             if [df.index[i] for i in range(idx-window+1,idx+6)]!=dates_window:break
-            if df['split'].iloc[idx-window+1:idx+6].ne(0).any():break
+            if split_policy=='exclude' and df['split'].iloc[idx-window+1:idx+6].ne(0).any():break
             w=feature[t][idx-window+1:idx+1]
             if not np.isfinite(w).all():break
             p=float(df['close'].iloc[idx]);p1=float(df['close'].iloc[idx+1]);p5=float(df['close'].iloc[idx+5]);
@@ -99,7 +126,10 @@ def build(input_dir,out_dir,tickers,window=30,train_end='2024-01-01',val_end='20
           'window':window,'horizons':[1,5], 'normalization':'train-only',
           'news':'masked zero placeholder; NOT news-aware','relation':'all-zero placeholder; NOT graph-aware',
           'split_boundaries':{'train_end_exclusive':train_end,'val_end_exclusive':val_end,'test_end_exclusive':test_end},
-          'warning':'Unadjusted price targets; split windows excluded. Survivorship bias and dividend omission remain.',
+          'split_policy':split_policy, 'split_audit':split_audit,
+          'warning':('Split-event price continuity checked, but full corporate-action adjustment remains unverified. '
+                     'Survivorship bias and dividend omission remain.' if split_policy=='validate-adjusted'
+                     else 'Split windows excluded. Survivorship bias and dividend omission remain.'),
           'splits':{}}
     for split,samples in partitions.items():
         x=(np.stack([r[1] for r in samples])-mean)/std
@@ -126,6 +156,7 @@ def main():
     p.add_argument('--out',default='data/processed/v4_multistock')
     p.add_argument('--tickers',nargs='+',default=None)
     p.add_argument('--window',type=int,default=30)
+    p.add_argument('--split-policy',choices=['exclude','validate-adjusted'],default='exclude')
     p.add_argument('--train-end',default='2024-01-01')
     p.add_argument('--val-end',default='2025-01-01')
     p.add_argument('--test-end',default='2026-01-01')
@@ -134,6 +165,6 @@ def main():
     if a.tickers is None:
         if not manifest.exists():p.error('missing download_manifest.json; pass --tickers explicitly')
         a.tickers=json.loads(manifest.read_text())['ticker_universe']
-    build(a.prices,a.out,a.tickers,a.window,a.train_end,a.val_end,a.test_end)
+    build(a.prices,a.out,a.tickers,a.window,a.train_end,a.val_end,a.test_end,split_policy=a.split_policy)
 
 if __name__=='__main__':main()

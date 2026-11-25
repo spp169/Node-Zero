@@ -57,3 +57,29 @@ def test_excludes_split_windows(tmp_path):
         split_date=days[len(days)//2]
         assert not np.any((z['dates']>=np.datetime64(split_date-pd.offsets.BDay(5))) &
                           (z['dates']<=np.datetime64(split_date+pd.offsets.BDay(30))))
+
+
+def test_adjusted_mode_preserves_continuous_split_window(tmp_path):
+    raw=tmp_path/'raw';raw.mkdir()
+    days=pd.bdate_range('2022-01-03','2025-12-31')
+    write_stock(raw/'AAA.csv',days,10,split=True)
+    write_stock(raw/'BBB.csv',days,11)
+    info=build(raw,tmp_path/'out',['AAA','BBB'],split_policy='validate-adjusted')
+    assert info['split_policy']=='validate-adjusted'
+    with np.load(tmp_path/'out'/'val.npz') as data:
+        split_date=days[len(days)//2].to_datetime64().astype('datetime64[D]')
+        assert np.any(data['dates']==split_date)
+
+
+def test_adjusted_mode_rejects_unadjusted_split_jump(tmp_path):
+    raw=tmp_path/'raw';raw.mkdir()
+    days=pd.bdate_range('2022-01-03','2025-12-31')
+    write_stock(raw/'AAA.csv',days,10,split=True)
+    write_stock(raw/'BBB.csv',days,11)
+    data=pd.read_csv(raw/'AAA.csv')
+    split_date=days[len(days)//2].strftime('%Y-%m-%d')
+    # A real unadjusted 2-for-1 split causes the post-event price roughly to halve.
+    data.loc[data['Date']>=split_date, ['Open','High','Low','Close']]*=0.5
+    data.to_csv(raw/'AAA.csv',index=False)
+    with pytest.raises(ValueError, match='Possible unadjusted split prices'):
+        build(raw,tmp_path/'out',['AAA','BBB'],split_policy='validate-adjusted')
