@@ -1,0 +1,118 @@
+"""Transparent, deterministic scenario research for a PAPER trading demo.
+
+Not a trained market-impact predictor; no external news feeds or broker calls.
+All industry and relationship claims are hypotheses for review, not learned edges.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+from datetime import date
+from typing import Optional
+import math
+
+COMPANIES = {
+    "NVDA": ("NVIDIA", "Semiconductors / AI infrastructure"),
+    "AMD": ("AMD", "Semiconductors / AI infrastructure"),
+    "INTC": ("Intel", "Semiconductors / AI infrastructure"),
+    "MSFT": ("Microsoft", "Cloud / enterprise software"),
+    "GOOGL": ("Alphabet", "Cloud / advertising"),
+    "AMZN": ("Amazon", "Cloud / retail"),
+    "AAPL": ("Apple", "Consumer technology"),
+    "TSLA": ("Tesla", "Automotive / energy"),
+    "WMT": ("Walmart", "Retail"),
+    "COST": ("Costco", "Retail"),
+    "JPM": ("JPMorgan", "Financial services"),
+    "BAC": ("Bank of America", "Financial services"),
+    "XOM": ("ExxonMobil", "Energy"),
+    "CVX": ("Chevron", "Energy"),
+}
+# Interpret these as *possible channels*, not proven or static causal relations.
+RELATIONS = {
+    "NVDA": {"AMD": "competing chip supplier", "INTC": "competing chip supplier", "MSFT": "potential AI infrastructure customer", "AMZN": "potential AI infrastructure customer", "GOOGL": "potential AI infrastructure customer"},
+    "AMD": {"NVDA": "competing chip supplier", "INTC": "competing chip supplier", "MSFT": "potential AI infrastructure customer"},
+    "MSFT": {"GOOGL": "cloud/AI competitor", "AMZN": "cloud competitor", "NVDA": "possible chip supplier"},
+    "GOOGL": {"MSFT": "cloud/AI competitor", "AMZN": "cloud competitor"},
+    "AAPL": {"GOOGL": "consumer platform competitor"},
+    "TSLA": {},
+    "XOM": {"CVX": "energy-sector peer"},
+    "CVX": {"XOM": "energy-sector peer"},
+}
+POSITIVE = ("beat", "beats", "record profit", "growth", "strong demand", "upgrade", "wins contract", "partnership", "approval", "raises guidance", "higher revenue", "breakthrough", "launches")
+NEGATIVE = ("miss", "misses", "lawsuit", "recall", "downgrade", "cuts guidance", "decline", "weak demand", "layoffs", "investigation", "loss", "ban", "shortage")
+
+
+def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast_return: Optional[float] = None, cutoff: Optional[str] = None) -> dict:
+    headline = headline.strip()
+    primary_ticker = primary_ticker.upper().strip()
+    if len(headline) < 12:
+        raise ValueError("Provide a substantive headline, not just a ticker.")
+    if primary_ticker not in COMPANIES:
+        raise ValueError("Ticker not covered by this demo relationship map.")
+    published = date.fromisoformat(published_at)
+    asof = date.fromisoformat(cutoff) if cutoff else date.today()
+    if published > asof:
+        raise ValueError("News date is later than the analysis cutoff: future-information leakage.")
+    text = headline.lower()
+    positive = [x for x in POSITIVE if x in text]
+    negative = [x for x in NEGATIVE if x in text]
+    if positive and not negative:
+        sentiment = "Positive wording detected"
+        polarity = 1
+    elif negative and not positive:
+        sentiment = "Negative wording detected"
+        polarity = -1
+    else:
+        sentiment = "Mixed/unknown wording"
+        polarity = 0
+    # Date check is strict; never present current paper signals from a historical snapshot.
+    signal = "ABSTAIN — NO VALIDATED MODEL SIGNAL"
+    if forecast_return is not None:
+        if not math.isfinite(forecast_return):
+            raise ValueError("Forecast return must be finite.")
+        if asof != published or asof != date.today():
+            signal = "HISTORICAL / SCENARIO ONLY — NOT A CURRENT SIGNAL"
+        elif forecast_return > 0.01:
+            signal = "PAPER BUY CANDIDATE (forecast threshold only)"
+        elif forecast_return < -0.01:
+            signal = "PAPER SELL / REDUCE CANDIDATE (forecast threshold only)"
+        else:
+            signal = "PAPER HOLD / CASH (forecast threshold only)"
+    affected = [{"ticker": primary_ticker, "company": COMPANIES[primary_ticker][0],
+                 "industry": COMPANIES[primary_ticker][1], "channel": "Directly named company",
+                 "possible_effect": "Potentially favorable" if polarity > 0 else "Potentially adverse" if polarity < 0 else "Uncertain"}]
+    for ticker, relation in RELATIONS.get(primary_ticker, {}).items():
+        affected.append({"ticker": ticker, "company": COMPANIES[ticker][0],
+                         "industry": COMPANIES[ticker][1], "channel": relation,
+                         "possible_effect": "Mixed/uncertain — competing and industry-wide effects may offset"})
+    return {"headline": headline, "published_at": published_at, "cutoff": str(asof),
+            "company": COMPANIES[primary_ticker][0], "industry": COMPANIES[primary_ticker][1],
+            "text_sentiment": sentiment, "matched_positive_terms": positive,
+            "matched_negative_terms": negative, "affected": affected, "paper_signal": signal,
+            "reason": ("This is a keyword and hand-curated relationship *scenario*, not measured return impact. "
+                       "A company relationship suggests an exposure channel, not a signed stock-price effect. "
+                       "Only a separately validated numerical price forecast may support a paper-trading signal."),
+            "evidence": "User-supplied headline and date only; no source has been independently verified."}
+
+
+def analyze_ipo(company: str, industry: str, offer_price: Optional[float], annual_revenue: Optional[float], valuation: Optional[float], growth_pct: Optional[float]) -> dict:
+    company = company.strip()
+    if not company:
+        raise ValueError("Company name is required.")
+    inputs = {}
+    for label, val in (("offer_price", offer_price), ("revenue", annual_revenue), ("valuation", valuation), ("revenue_growth_pct", growth_pct)):
+        if val is not None and not math.isfinite(val):
+            raise ValueError(f"{label} must be finite")
+        inputs[label] = val
+    for label in ("offer_price", "revenue", "valuation"):
+        if inputs[label] is not None and inputs[label] <= 0:
+            raise ValueError(f"{label} must be positive")
+    ratio = valuation / annual_revenue if valuation is not None and annual_revenue is not None else None
+    issues = []
+    if valuation is None: issues.append("Missing implied equity valuation")
+    if annual_revenue is None: issues.append("Missing revenue and valuation multiple")
+    if offer_price is None: issues.append("Missing proposed offering price")
+    if growth_pct is None: issues.append("Missing historical revenue growth")
+    return {"company": company, "industry": industry, "price_to_sales": ratio,
+            "information_gaps": issues, "assessment": "WATCH / RESEARCH — NO AUTOMATIC IPO BUY/SELL",
+            "reason": "Pricing, valuation, financial statements, dilution, profitability, lockups, market conditions and historical comparable IPO outcomes must be checked. A private issuer has no ordinary historical public-stock sequence.",
+            "evidence": "Only manually provided inputs; no prospectus or real-time listing data verified.",
+            "user_inputs": inputs}
