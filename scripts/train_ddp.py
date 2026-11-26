@@ -72,7 +72,14 @@ def run():
     best=float('inf'); Path(a.out).mkdir(parents=True,exist_ok=True) if rank==0 else None
     for epoch in range(a.epochs):
         if sampler is not None:sampler.set_epoch(epoch)
-        model.train();t=time.monotonic(); total=torch.zeros(2,device=device)
+        model.train()
+        if amp:
+            torch.cuda.synchronize(device)
+            torch.cuda.reset_peak_memory_stats(device)
+        t = time.monotonic()
+        total = torch.zeros(2, device=device)
+        processed = torch.zeros(1, device=device)
+
         for batch in loader:
             batch={k:v.to(device,non_blocking=True) for k,v in batch.items()}
             optim.zero_grad(set_to_none=True)
@@ -82,9 +89,31 @@ def run():
                 loss=multitask_loss(out,y1,y5,torch.ones_like(y1,dtype=torch.bool))
             loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),1.0);optim.step()
             total+=torch.tensor([loss.detach().float(),1.0],device=device)
-        if distributed:dist.all_reduce(total)
-        if distributed:dist.barrier()
-        elapsed=time.monotonic()-t
+            processed += batch['market'].shape[0]
+        if amp:
+            torch.cuda.synchronize(device)
+
+        elapsed = time.monotonic() - t
+        elapsed_tensor = torch.tensor(elapsed, device=device)
+        memory_tensor = torch.tensor(
+            torch.cuda.max_memory_allocated(device) / 1024**3
+            if amp else 0.0,
+            device=device,
+        )
+
+        if distributed:
+            dist.all_reduce(total)
+            dist.all_reduce(processed)
+            dist.all_reduce(elapsed_tensor, op=dist.ReduceOp.MAX)
+            dist.all_reduce(memory_tensor, op=dist.ReduceOp.MAX)
+
+        elapsed = float(elapsed_tensor.item())
+        examples = int(processed.item())
+        throughput = examples / elapsed if elapsed > 0 else 0.0
+        peak_memory_gb = float(memory_tensor.item())
+
+        if distributed:
+            dist.barrier()
         if rank==0:
             # Evaluate on rank zero only, while others wait at the next barrier.
             model_eval=model.module if distributed else model
@@ -101,7 +130,11 @@ def run():
                     mae_price+=(predicted-actual).abs().sum().item()
             val_rmse=(err/count)**0.5
             log={'epoch':epoch,'world_size':world,'train_loss':float(total[0]/total[1]),
-                 'train_epoch_seconds':elapsed,'val_log_return_rmse':val_rmse,
+                 'train_epoch_seconds':elapsed,
+                 'train_examples':examples,
+                 'train_examples_per_second':throughput,
+                 'peak_gpu_memory_gb':peak_memory_gb,
+                 'val_log_return_rmse':val_rmse,
                  'val_price_mae':mae_price/count}
             print(json.dumps(log),flush=True)
             with open(Path(a.out)/'metrics.jsonl','a') as f:f.write(json.dumps(log)+'\n')
