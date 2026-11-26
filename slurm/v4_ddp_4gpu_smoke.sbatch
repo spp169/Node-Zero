@@ -27,9 +27,11 @@ echo "Job: $SLURM_JOB_ID"
 echo "Master: $MASTER_ADDR:$MASTER_PORT"
 echo "World size: $WORLD_SIZE"
 
-srun --cpu-bind=cores --gpu-bind=single:1 bash -c '
+srun --cpu-bind=cores --gpu-bind=none bash -c '
   export RANK="$SLURM_PROCID"
   export LOCAL_RANK="$SLURM_LOCALID"
+  export CUDA_VISIBLE_DEVICES="$SLURM_LOCALID"
+  echo "Rank $RANK local=$LOCAL_RANK physical_gpu=$CUDA_VISIBLE_DEVICES"
 
   python -m scripts.train_ddp \
     --train data/processed/v4_multistock_v2/train.npz \
