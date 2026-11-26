@@ -32,8 +32,25 @@ def run():
     rank=int(os.environ.get('RANK','0')); world=int(os.environ.get('WORLD_SIZE','1'))
     local=int(os.environ.get('LOCAL_RANK','0'))
     if torch.cuda.is_available():
-        torch.cuda.set_device(local);device=torch.device('cuda',local)
-    else:device=torch.device('cpu')
+        visible_gpus = torch.cuda.device_count()
+        if visible_gpus == 1:
+            device_index = 0
+        elif local < visible_gpus:
+            device_index = local
+        else:
+            raise RuntimeError(
+                f"LOCAL_RANK={local}, but only {visible_gpus} CUDA devices visible"
+            )
+        torch.cuda.set_device(device_index)
+        device = torch.device("cuda", device_index)
+        print(
+            f"Rank {rank}/{world}: LOCAL_RANK={local}, "
+            f"CUDA_VISIBLE_DEVICES={os.environ.get('CUDA_VISIBLE_DEVICES')}, "
+            f"using cuda:{device_index}",
+            flush=True
+        )
+    else:
+        device = torch.device("cpu")
     torch.manual_seed(a.seed)
     train=NPZForecastDataset(a.train);val=NPZForecastDataset(a.val)
     if train.data['relation'].shape!=val.data['relation'].shape:
@@ -49,7 +66,7 @@ def run():
                      heads=a.heads,layers=a.layers,
                      max_history=max(128,train.data['market'].shape[2])).to(device)
     optim=make_optimizer(model,price_lr=a.price_lr,news_lr=a.news_lr)
-    if distributed:model=DistributedDataParallel(model,device_ids=[local] if device.type=='cuda' else None)
+    if distributed:model=DistributedDataParallel(model,device_ids=[device.index] if device.type=='cuda' else None)
     relation=train.relation.float().to(device)
     amp=device.type=='cuda'
     best=float('inf'); Path(a.out).mkdir(parents=True,exist_ok=True) if rank==0 else None
