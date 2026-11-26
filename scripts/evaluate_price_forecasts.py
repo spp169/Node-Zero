@@ -22,9 +22,40 @@ def evaluate(checkpoint,data,out,batch_size=16):
             r=model(b['market'].float(),b['news'].float(),b['news_mask'],relation)
             pred1.append(r['return_1d'].cpu().numpy());pred5.append(r['return_5d'].cpu().numpy())
     p1=np.concatenate(pred1);p5=np.concatenate(pred5)
-    with np.load(data,allow_pickle=False) as z:
-        if not {'dates','tickers'}.issubset(z.files):raise ValueError('Missing date/ticker metadata; prepare real dataset first')
-        dates=z['dates'].astype('datetime64[D]').astype(str);tickers=z['tickers'].astype(str)
+    price_asset_count = ds.data['reference_close'].shape[1]
+    with np.load(data, allow_pickle=False) as z:
+        if 'dates' not in z.files:
+            raise ValueError('Dataset has no dates metadata')
+
+        dates = z['dates'].astype('datetime64[D]').astype(str)
+
+        if 'tickers' in z.files:
+            tickers = z['tickers'].astype(str)
+        else:
+            ticker_map_path = Path(data).parent / 'ticker_map.json'
+
+            if not ticker_map_path.exists():
+                raise ValueError(
+                    f'Missing ticker metadata: {ticker_map_path}'
+                )
+
+            ticker_map = json.loads(
+                ticker_map_path.read_text()
+            )
+
+            expected_keys = {
+                str(i) for i in range(price_asset_count)
+            }
+
+            if set(ticker_map) != expected_keys:
+                raise ValueError(
+                    'Ticker map does not match asset dimension'
+                )
+
+            tickers = np.array([
+                ticker_map[str(i)]
+                for i in range(price_asset_count)
+            ])
     price=ds.data['reference_close'];t1=ds.data['returns_1d'];t5=ds.data['returns_5d']
     out=Path(out);out.parent.mkdir(parents=True,exist_ok=True)
     rows=[]
