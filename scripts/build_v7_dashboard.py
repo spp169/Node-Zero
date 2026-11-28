@@ -74,7 +74,7 @@ def main():
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Node Zero — Historical Replay</title>
+<title>Node Zero — Historical Replay v2</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
@@ -100,6 +100,52 @@ th{color:#b8c9e0}
 #legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#b8c9e0}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 footer{padding:24px 5%;font-size:12px;color:#8fa1bd}
+
+/* Node Zero dashboard refinements */
+body { min-width: 320px; }
+header { padding: 30px max(24px, calc((100vw - 1320px)/2)); }
+header h1 { font-size: clamp(25px, 3vw, 38px); letter-spacing: -1px; }
+main {
+  width: min(100% - 48px, 1320px);
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 24px 0 48px;
+}
+.panel {
+  padding: clamp(18px, 2.5vw, 30px);
+  border-radius: 16px;
+  margin: 20px 0;
+  box-shadow: 0 8px 28px #00000020;
+}
+.panel h2 { margin-top: 0; font-size: 21px; }
+.metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metric {
+  min-width: 0;
+  border: 1px solid #30425e;
+  background: #1b2b42;
+}
+.metric strong { font-size: clamp(19px, 2.2vw, 29px); }
+#daySlider { width: 100%; margin: 16px 0; cursor: pointer; }
+select { min-height: 38px; cursor: pointer; }
+#chart { max-height: 470px; }
+#legend { margin-top: 15px; gap: 18px; }
+.warning { border-radius: 8px; margin-bottom: 24px; }
+.tablewrap { max-height: 680px; overflow: auto; }
+th { position: sticky; top: 0; background: #17243a; }
+tr:hover td { background: #20324c; }
+footer { text-align: center; }
+@media(max-width: 850px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media(max-width: 500px) {
+  main { width: calc(100% - 24px); }
+  header { padding: 20px 16px; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metric { padding: 12px; }
+  .metric strong { font-size: 20px; }
+  .panel { padding: 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -204,6 +250,7 @@ function addSvg(tag,attrs,text){
  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
  if(text!==undefined)n.textContent=text;
  svg.append(n);
+ return n;
 }
 for(let i=0;i<=5;i++){
  const v=low+(high-low)*i/5;
