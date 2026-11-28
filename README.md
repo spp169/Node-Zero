@@ -144,3 +144,44 @@ Reproducibility:
 - scripts/build_v7_rank_ensemble.py
 - slurm/v7_multiseed_portfolios.sbatch
 - scripts/backtest_v6_portfolio_v2.py
+
+### Final Held-Out Evaluation — 2023
+
+**Completed November 27, 2026. Slurm job: 62127710.**
+
+The final test used the six V7 Large checkpoints frozen in
+`v7_final_evaluation_freeze.json` before test evaluation.
+
+All six checkpoint SHA-256 verifications passed. Each model
+generated 29,890 predictions covering 245 test signal dates.
+
+The portfolio used equal-weight daily percentile-rank ensembling,
+long-only Top 20 selection, daily rebalancing, next-open execution,
+and 10 bps one-way transaction costs.
+
+| Metric | 2022 Validation | 2023 Held-Out Test |
+|---|---:|---:|
+| Ensemble Top 20 return | -12.52% | -17.77% |
+| SPY return | -18.99% | +25.35% |
+| Equal-weight eligible return | -18.21% | +32.90% |
+| Ensemble maximum drawdown | -20.58% | -26.62% |
+| Ensemble Sharpe (zero risk-free rate) | -0.391 | -1.561 |
+
+The ensemble outperformed SPY by 6.47 percentage points in
+2022 validation but underperformed it by 43.12 percentage points
+in the 2023 held-out evaluation.
+
+**Conclusion:** The promising validation portfolio result did not
+generalize to the held-out period. The project demonstrates a
+working distributed multimodal learning pipeline, but does not
+establish out-of-sample trading profitability.
+
+The test results will be retained unchanged. Further diagnostics
+may investigate model behavior and simulator assumptions, but
+2023 will not be reused for selecting a revised final strategy.
+
+Evaluation output:
+`runs/portfolio_test/v7_frozen_2023/ensemble_top20/summary.json`
+
+The large checkpoints, datasets, and full generated results
+remain on Perlmutter and are not stored directly in Git.
