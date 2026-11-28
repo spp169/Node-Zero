@@ -107,3 +107,40 @@ The jobs are submitted sequentially through Slurm dependencies. These experiment
 4. Run the reserved 2023 held-out evaluation.
 5. Integrate the final model and results into the Node Zero demonstration.
 
+
+### V7 Six-Seed Results — November 27, 2026
+
+Six V7 Large models (12 Transformer layers, 768 hidden dimensions)
+completed 30 training epochs each on 16 Perlmutter A100 GPUs.
+
+Seeds: 42, 7, 123, 2026, 314, 2718.
+
+- Mean best 2022 validation Spearman IC: +0.038408
+- Standard deviation across seeds: 0.003230
+- All six seeds achieved positive peak validation IC.
+- Mean individual Top 20 simulated return: -21.68%.
+- Standard deviation of individual Top 20 returns: 6.41 percentage points.
+
+An equal-weight six-model percentile-rank ensemble achieved:
+
+| Strategy | 2022 Simulated Return |
+|---|---:|
+| V6 FinBERT Top 20 | -55.43% |
+| V7 Large six-seed ensemble Top 20 | -12.52% |
+| SPY | -18.99% |
+| VTI | -20.36% |
+| QQQ | -33.33% |
+| VOO | -18.98% |
+| Equal-weight eligible stocks | -18.21% |
+
+The ensemble's maximum drawdown was -20.58%, and its reported
+zero-risk-free-rate Sharpe ratio was -0.391.
+
+These are exploratory 2022 validation results. Both checkpoint selection
+and ensemble development used validation information. The 2023 held-out
+test has not yet been used to evaluate the final strategy.
+
+Reproducibility:
+- scripts/build_v7_rank_ensemble.py
+- slurm/v7_multiseed_portfolios.sbatch
+- scripts/backtest_v6_portfolio_v2.py
