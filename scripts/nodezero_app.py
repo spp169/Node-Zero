@@ -103,7 +103,7 @@ with tabs[0]:
             f"{result['total_return']*100:+.2f}%",
         )
 
-    chart = equity.set_index("asof_date")[
+    chart = equity.assign(asof_date=pd.to_datetime(equity["asof_date"])).set_index("asof_date")[
         ["Top20", "SPY", "QQQ", "VTI", "VOO", "EqualEligible"]
     ]
     st.line_chart(chart, height=420)
@@ -230,6 +230,108 @@ with tabs[2]:
         "These are summed CUDA activity durations, not "
         "exclusive percentages of training wall time."
     )
+
+
+    st.divider()
+    st.markdown("#### Distributed inference scaling")
+
+    inference_path = (
+        ROOT / "results/v7_scaling/inference_scaling_summary.csv"
+    )
+
+    if inference_path.exists():
+        inference = pd.read_csv(inference_path)
+
+        a, b, c = st.columns(3)
+        final = inference.loc[inference["gpus"] == 16].iloc[0]
+
+        a.metric(
+            "16-GPU throughput",
+            f"{final['requests_per_second']:.2f} req/s"
+        )
+        b.metric(
+            "Inference speedup",
+            f"{final['speedup']:.3f}×"
+        )
+        c.metric(
+            "Parallel efficiency",
+            f"{final['efficiency_pct']:.1f}%"
+        )
+
+        st.bar_chart(
+            inference.set_index("gpus")[["requests_per_second"]]
+        )
+
+        with st.expander("Detailed inference measurements"):
+            st.dataframe(
+                inference,
+                hide_index=True,
+                width="stretch"
+            )
+
+    st.caption(
+        "Fixed 720-request historical workload, using one "
+        "replicated checkpoint. Results exclude checkpoint loading "
+        "and data preparation; they do not measure full ensemble "
+        "serving performance."
+    )
+
+    st.divider()
+    st.markdown("#### FinBERT news ablation")
+
+    ablation_path = (
+        ROOT / "results/v7_scaling/news_ablation_comparison.csv"
+    )
+
+    if ablation_path.exists():
+        ablation = pd.read_csv(ablation_path)
+
+        price_ic = ablation["price_only_best_val_ic"].mean()
+        news_ic = ablation["news_best_val_ic"].mean()
+
+        a, b, c = st.columns(3)
+        a.metric("Price-only validation IC", f"{price_ic:+.6f}")
+        b.metric("Price + news validation IC", f"{news_ic:+.6f}")
+        c.metric("News IC difference", f"{news_ic-price_ic:+.6f}")
+
+        st.bar_chart(
+            ablation.set_index("seed")[
+                ["price_only_best_val_ic", "news_best_val_ic"]
+            ]
+        )
+
+        with st.expander("Six-seed comparison"):
+            st.dataframe(
+                ablation,
+                hide_index=True,
+                width="stretch"
+            )
+
+    st.info(
+        "FinBERT news improved validation IC in 3 of 6 seeds, "
+        "with a negligible average improvement. These are "
+        "checkpoint-selected 2022 validation scores, not "
+        "independent held-out test results."
+    )
+
+    st.divider()
+    st.markdown("#### Extended training experiment")
+
+    extended_path = (
+        ROOT / "results/v7_scaling/extended_training_summary.md"
+    )
+
+    st.write(
+        "Four experiments compared 30 and 45 epochs. "
+        "All four selected epoch 27 as the best validation "
+        "checkpoint; additional epochs did not improve "
+        "the best validation ranking scores."
+    )
+
+    if extended_path.exists():
+        with st.expander("Full extended-training report"):
+            st.markdown(extended_path.read_text())
+
 
 with tabs[3]:
     st.subheader("About Node Zero")
