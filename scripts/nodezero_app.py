@@ -156,7 +156,7 @@ with tabs[0]:
     st.dataframe(
         chosen[["Ticker", "Ensemble percentile-rank score"]],
         hide_index=True,
-        use_container_width=True,
+        width='stretch',
     )
 
     st.write(
@@ -211,7 +211,7 @@ with tabs[2]:
         st.dataframe(
             pd.read_csv(scaling_path),
             hide_index=True,
-            use_container_width=True,
+            width='stretch',
         )
 
     st.info(
