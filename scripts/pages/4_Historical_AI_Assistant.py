@@ -151,6 +151,7 @@ question = st.text_area(
         "before deciding whether to hold or sell?"
     ),
     height=100,
+    key=f"research_question_{ticker}",
 )
 st.caption(
     "Choose the stock in the dropdown: typing a different company "
