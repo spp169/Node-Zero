@@ -6,12 +6,18 @@ Run with:
 Historical research only. No live orders or current model forecasts.
 """
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from scripts.portfolio_replay import build_account_replay
+# Streamlit and AppTest can execute this file without the repository root
+# on sys.path. Import the sibling helper using its absolute script directory.
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+from portfolio_replay import build_account_replay
 
 
 ROOT = Path(__file__).resolve().parents[1]
