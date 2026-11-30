@@ -61,9 +61,16 @@ training throughput, inference throughput, memory, and scaling.
   2.501x speedup, 62.5% efficiency.
 - Single-checkpoint replicated inference, 1 to 16 GPUs:
   15.951x throughput speedup.
-- Full six-checkpoint ensemble, one GPU:
-  6.278 requests/second; approximately 159.28 ms/request.
+- Repeated fixed-global-batch training, 4 to 16 GPUs:
+  49.99 to 148.53 trading-date examples/second across 3 seeds;
+  2.971x speedup and 74.3% efficiency.
+- Six-checkpoint ensemble inference, 1/4/8 GPUs:
+  6.278 / 18.168 / 30.657 complete ensemble requests/second;
+  the 8-GPU result is 4.883x faster than one GPU.
   Checkpoint loading was measured separately.
+- Four-GPU nvidia-smi profiling:
+  91.77% mean GPU utilization across 1,560 approximately
+  one-second samples, including non-training intervals.
 
 See results/v7_scaling/ for experiment-specific methods,
 measurements, caveats, and additional completed experiments.
@@ -103,6 +110,14 @@ Launch:
 
 Open the local Streamlit URL displayed by the terminal.
 
+Check the main page, the scenario forms, and the new assistant:
+
+    python scripts/check_demo.py
+
+This checks application rendering, the initial-capital control,
+the IPO ratio, the news scenario and the historical evidence button.
+The app must be installed in the same environment used for the check.
+
 The portable demo uses the saved historical evaluation
 files under demo_data/v7_frozen_2023.
 
@@ -111,13 +126,20 @@ require additional data, weights, and a compatible GPU environment.
 
 ## Application sections
 
-1. Portfolio Simulator: frozen 2023 historical evaluation.
+1. Portfolio Simulator: frozen 2023 historical evaluation,
+   including an optional hypothetical starting balance, dollar-valued
+   account curve, cumulative and per-cycle P/L, a benchmark, selected
+   tickers and portfolio-level trading-cycle records.
 2. Historical Stock Research: historical stock-ranking outputs.
 3. Distributed AI: actual GPU measurements.
 4. Project Overview: methods, findings, and limitations.
 5. Financial Intelligence: rule-based headline and IPO scenarios.
 6. 2026 Market Research: sourced IPO information and a
    dated market-data snapshot.
+7. Historical AI Assistant: actual frozen 2023 percentile scores
+   and date-restricted document lookup. Without sourced document
+   text it abstains; it does NOT currently call Gemma or return
+   personalized buy/sell instructions.
 
 The financial-news and IPO forms are scenario-analysis tools.
 They do not perform online RAG or live FinBERT inference.
@@ -132,6 +154,12 @@ It is not a streaming market feed.
 - The learned relationship graph is not populated in V7.
 - The 2023 held-out strategy underperformed.
 - Ensemble percentile ranks are not dollar-price targets.
+- Simulated dollar balances scale a recorded backtest; no live
+  brokerage account, share quantities, exact per-stock P/L,
+  or user cash ledger is available.
+- The historical news index consists of embeddings and metadata.
+  The separate merged news file contains headlines, but no
+  verified full article texts. Gemma RAG is not deployed.
 - V7 has not been validated for live 2026 stock predictions.
 - Recently listed companies are covered by a separate
   research workflow, not the historical V7 forecasting pipeline.
