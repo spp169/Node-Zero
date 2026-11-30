@@ -3,6 +3,7 @@ import glob
 import os
 import statistics
 import sys
+from datetime import datetime, timezone
 from collections import defaultdict
 
 if len(sys.argv) != 2:
@@ -17,6 +18,7 @@ if not files:
 gpu_data = defaultdict(list)
 gpu_memory = defaultdict(list)
 gpu_files = defaultdict(set)
+gpu_timestamps = defaultdict(list)
 
 for filename in files:
     with open(filename, newline="") as f:
@@ -24,6 +26,9 @@ for filename in files:
             if len(row) < 5:
                 continue
             try:
+                timestamp = datetime.strptime(
+                    row[0].strip(), "%Y/%m/%d %H:%M:%S.%f"
+                ).replace(tzinfo=timezone.utc).timestamp()
                 uuid = row[2].strip()
                 util = float(row[3].strip().replace("%", ""))
                 memory = float(row[4].strip())
@@ -36,6 +41,7 @@ for filename in files:
                 gpu_data[uuid].append(util)
                 gpu_memory[uuid].append(memory)
                 gpu_files[uuid].add(filename)
+                gpu_timestamps[uuid].append(timestamp)
             except ValueError:
                 continue
 
@@ -85,11 +91,74 @@ if gpu_data:
     if max(counts) - min(counts) > 2:
         problems.append("GPU sample counts differ by more than 2")
 
+# Check timestamp continuity for each physical GPU.
+# Sampling is requested every 1000 ms.
+MAX_SAMPLE_GAP_SECONDS = 1.5
+
+for uuid, timestamps in gpu_timestamps.items():
+    for previous, current in zip(timestamps, timestamps[1:]):
+        gap = current - previous
+
+        if gap <= 0:
+            problems.append(
+                f"GPU {uuid}: duplicate or backward timestamp"
+            )
+        elif gap > MAX_SAMPLE_GAP_SECONDS:
+            problems.append(
+                f"GPU {uuid}: sampling gap {gap:.2f}s"
+            )
+
 if problems:
     print("\nVALIDATION FAILED:")
     for problem in problems:
         print(" -", problem)
     sys.exit(1)
+
+# Every rank must confirm that its monitoring process completed.
+from pathlib import Path
+import re
+
+status_files = list(Path(folder).glob("monitor_rank*.status"))
+status_by_rank = {}
+status_problems = []
+
+for path in status_files:
+    rank_text = path.name.removeprefix("monitor_rank").removesuffix(".status")
+
+    if not rank_text.isdigit():
+        status_problems.append(f"Unexpected status file: {path.name}")
+        continue
+
+    rank = int(rank_text)
+
+    if rank in status_by_rank:
+        status_problems.append(f"Duplicate monitor status for rank {rank}")
+
+    status_by_rank[rank] = path.read_text().strip()
+
+expected_ranks = set(range(16))
+actual_ranks = set(status_by_rank)
+
+if actual_ranks != expected_ranks:
+    status_problems.append(
+        f"Monitor status ranks mismatch: "
+        f"missing={sorted(expected_ranks - actual_ranks)}, "
+        f"unexpected={sorted(actual_ranks - expected_ranks)}"
+    )
+
+for rank, status in sorted(status_by_rank.items()):
+    if status != "MONITOR_COMPLETED":
+        status_problems.append(
+            f"Rank {rank}: monitor status {status!r}"
+        )
+
+if status_problems:
+    print("\\nMONITOR STATUS VALIDATION FAILED:")
+    for problem in status_problems:
+        print(" -", problem)
+    sys.exit(1)
+
+print("MONITOR STATUS VALIDATION PASSED: 16 completed monitors.")
 
 print("\nVALIDATION PASSED: 16 unique GPUs monitored.")
 
@@ -102,8 +171,10 @@ phase_files = sorted(glob.glob(
 ))
 
 if not phase_files:
-    print("TRAINING-ONLY UTILIZATION: Not available (no phase files)")
-    sys.exit(0)
+    sys.exit(
+        "VALIDATION FAILED: No training-phase markers found. "
+        "Training-only GPU utilization cannot be calculated."
+    )
 
 if len(phase_files) != 16:
     sys.exit(
@@ -150,6 +221,37 @@ for epoch in epochs:
         sys.exit(f"ERROR: No shared training interval, epoch {epoch}")
 
     windows.append((start, end))
+
+# Verify every GPU covers every shared training window.
+# A monitor must begin no later than the training start
+# and continue at least until the training end.
+coverage_problems = []
+
+for uuid, timestamps in sorted(gpu_timestamps.items()):
+    first_sample = min(timestamps)
+    last_sample = max(timestamps)
+
+    for epoch_index, (start, end) in enumerate(windows):
+        if first_sample > start:
+            coverage_problems.append(
+                f"GPU {uuid}: training epoch {epoch_index} "
+                f"starts {first_sample - start:.2f}s before monitoring"
+            )
+
+        if last_sample < end:
+            coverage_problems.append(
+                f"GPU {uuid}: monitoring ends "
+                f"{end - last_sample:.2f}s before "
+                f"training epoch {epoch_index} ends"
+            )
+
+if coverage_problems:
+    print("\nTRAINING WINDOW COVERAGE FAILED:")
+    for problem in coverage_problems:
+        print(" -", problem)
+    sys.exit(1)
+
+print("TRAINING WINDOW COVERAGE PASSED: all 16 GPUs.")
 
 training_samples = defaultdict(list)
 

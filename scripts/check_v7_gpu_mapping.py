@@ -30,6 +30,33 @@ torch.cuda.set_device(0)
 torch.cuda.init()
 props = torch.cuda.get_device_properties(0)
 
+torch_uuid = str(props.uuid).strip()
+smi_fields = [
+    field.strip()
+    for field in result.stdout.strip().split(",")
+]
+
+if len(smi_fields) != 4:
+    raise RuntimeError(
+        f"Rank {rank}: unexpected nvidia-smi output: "
+        f"{result.stdout!r}"
+    )
+
+smi_uuid = smi_fields[1].removeprefix("GPU-")
+
+if torch_uuid != smi_uuid:
+    raise RuntimeError(
+        f"GPU UUID MISMATCH: rank={rank}, "
+        f"local_rank={local}, "
+        f"PyTorch={torch_uuid}, nvidia-smi={smi_uuid}"
+    )
+
+print(
+    f"GPU UUID VERIFIED: rank={rank} "
+    f"local_rank={local} uuid={torch_uuid}",
+    flush=True,
+)
+
 print(
     f"NODE={socket.gethostname()} "
     f"RANK={rank} "
