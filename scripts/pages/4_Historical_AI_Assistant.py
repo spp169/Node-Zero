@@ -32,10 +32,11 @@ st.title("AI Research Assistant")
 st.caption("Historical intelligence · Frozen V7 · Point-in-time evidence")
 
 st.info(
-    "This is a historical evidence tool, not a generative chatbot. "
-    "It uses frozen V7 rankings and optionally retrieves source-linked "
-    "headlines if the historical corpus is installed. "
-    "No Gemma model, live quotes, or trading recommendations are running."
+    "The historical V7 model supplies real frozen ranking evidence. "
+    "Optional source-linked headlines can be retrieved from your local "
+    "research file. For generated explanations, enable a separately "
+    "installed local Gemma model below. No live market quotes or "
+    "automated trades are available."
 )
 
 @st.cache_data
