@@ -147,6 +147,38 @@ They do not perform online RAG or live FinBERT inference.
 The 2026 market snapshot is stored, timestamped data.
 It is not a streaming market feed.
 
+## Optional historical headline retrieval
+
+The portable Historical AI Assistant always shows frozen 2023 V7
+stock-ranking results. Headlines are **not** embedded in GitHub
+by default, because the original dataset may have redistribution
+restrictions and its publisher timestamps have not been audited.
+
+On Perlmutter, export a local, headline-only research file:
+
+    module load pytorch
+    python scripts/export_historical_headlines.py
+
+The exporter reads the local
+`data/processed/v6_multimodal/merged_news_125stocks.csv`
+and writes `demo_data/research_documents.jsonl`. The output
+contains title, ticker, source URL and source-reported date; it
+does not contain full article bodies. For conservative time
+eligibility, each headline is considered available only after
+the end of its source-reported day (America/New_York). The
+assistant restricts retrieval to the preceding ten days, not
+the historical signal day. This is a provisional time-safety
+assumption, not independent publication-time verification.
+
+To use that data in a private local Mac demo, transfer the file
+with an authorized private copy mechanism such as `scp` after
+checking the dataset's redistribution terms. Do not publish
+or redistribute the headline dataset without permission.
+
+**The current assistant is deterministic; Gemma is not deployed.**
+A typed question can help rank retrieved headlines, but cannot
+be answered by a conversational model yet.
+
 ## Important limitations
 
 - The historical stock universe has survivorship bias.
