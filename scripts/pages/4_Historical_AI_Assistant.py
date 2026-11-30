@@ -265,3 +265,52 @@ if st.button("Analyze historical evidence", type="primary"):
             hide_index=True,
             width="stretch",
         )
+
+
+# NODEZERO_CONTRAST_FIX_V1
+st.markdown("""
+<style>
+/* Light, readable cards for financial and GPU metrics. */
+.stApp div[data-testid="stMetric"] {
+    background: #F4F7FB !important;
+    border: 1px solid #DCE5F0 !important;
+    border-radius: 14px !important;
+    padding: 18px !important;
+    box-shadow: 0 2px 5px rgba(20, 40, 70, 0.04);
+}
+.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
+.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
+    color: #132B46 !important;
+    opacity: 1 !important;
+}
+.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
+.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
+    color: #475569 !important;
+    opacity: 1 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
+
+# NODEZERO_READABLE_METRICS
+st.markdown("""
+<style>
+div[data-testid="stMetric"] {
+    background: #F1F5FA !important;
+    border: 1px solid #D8E2EE !important;
+    border-radius: 12px !important;
+    padding: 18px !important;
+}
+div[data-testid="stMetric"] [data-testid="stMetricValue"],
+div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
+    color: #152B46 !important;
+    opacity: 1 !important;
+}
+div[data-testid="stMetric"] [data-testid="stMetricLabel"],
+div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
+    color: #475569 !important;
+    opacity: 1 !important;
+}
+</style>
+""", unsafe_allow_html=True)
