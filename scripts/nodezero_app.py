@@ -14,6 +14,8 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / "runs/portfolio_test/v7_frozen_2023"
+if not TEST.exists():
+    TEST = ROOT / "demo_data/v7_frozen_2023"
 
 st.set_page_config(
     page_title="Node Zero | Financial AI",
@@ -332,6 +334,34 @@ with tabs[2]:
         with st.expander("Full extended-training report"):
             st.markdown(extended_path.read_text())
 
+
+
+    st.divider()
+    st.markdown("#### Fixed-global-batch training")
+
+    fixed_path = (
+        ROOT / "results/v7_scaling/fixed_global_batch_scaling.csv"
+    )
+
+    if fixed_path.exists():
+        fixed = pd.read_csv(fixed_path)
+
+        st.bar_chart(
+            fixed.set_index("gpus")[["dates_per_second"]]
+        )
+
+        st.dataframe(
+            fixed,
+            hide_index=True,
+            width="stretch"
+        )
+
+    st.caption(
+        "Global batch size remained 16 at 4, 8, and 16 GPUs. "
+        "Measured speedup from 4 to 16 GPUs was 2.501x, "
+        "with 62.5% scaling efficiency. "
+        "These were short training-performance experiments."
+    )
 
 with tabs[3]:
     st.subheader("About Node Zero")

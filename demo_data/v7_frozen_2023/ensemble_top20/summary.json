@@ -1,0 +1,91 @@
+{
+  "predictions": "runs/portfolio_test/v7_frozen_2023/ensemble_rank.csv",
+  "top_k": 20,
+  "transaction_cost_bps_one_way": 10.0,
+  "execution": "asof close signal -> next open entry -> following open exit",
+  "caveats": [
+    "test research backtest only",
+    "future-data stock eligibility in original V6 dataset",
+    "close-close labels differ from open-open trading horizon",
+    "fixed 2026 stock list has survivorship bias"
+  ],
+  "results": {
+    "Top20": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": -0.1776622606404341,
+      "annualized_return": -0.18224523167900386,
+      "annualized_volatility": 0.12390646124394888,
+      "sharpe_zero_rf": -1.561329956855809,
+      "max_drawdown": -0.26619948260166204,
+      "ending_growth_of_one": 0.8223377393595659
+    },
+    "EqualEligible": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": 0.32901386095939844,
+      "annualized_return": 0.3398584669440041,
+      "annualized_volatility": 0.16467857530955848,
+      "sharpe_zero_rf": 1.8595122895197962,
+      "max_drawdown": -0.124951094102146,
+      "ending_growth_of_one": 1.3290138609593984
+    },
+    "SPY": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": 0.25349208631058806,
+      "annualized_return": 0.26160984874605475,
+      "annualized_volatility": 0.1357419783450369,
+      "sharpe_zero_rf": 1.7803104711490212,
+      "max_drawdown": -0.09585908806526411,
+      "ending_growth_of_one": 1.253492086310588
+    },
+    "QQQ": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": 0.54154499114655,
+      "annualized_return": 0.5607249808930905,
+      "annualized_volatility": 0.18224377058325403,
+      "sharpe_zero_rf": 2.5352463584684224,
+      "max_drawdown": -0.10311921151876535,
+      "ending_growth_of_one": 1.54154499114655
+    },
+    "VTI": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": 0.2545775896236322,
+      "annualized_return": 0.26273361103781,
+      "annualized_volatility": 0.14061319474205342,
+      "sharpe_zero_rf": 1.7297341047923696,
+      "max_drawdown": -0.10283818949622026,
+      "ending_growth_of_one": 1.2545775896236322
+    },
+    "VOO": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": 0.2547380981231884,
+      "annualized_return": 0.26289977907889517,
+      "annualized_volatility": 0.13624167119055816,
+      "sharpe_zero_rf": 1.7817896075497186,
+      "max_drawdown": -0.09585496864171494,
+      "ending_growth_of_one": 1.2547380981231884
+    },
+    "Cash": {
+      "periods": 245,
+      "start": "2023-01-03",
+      "end": "2023-12-21",
+      "total_return": 0.0,
+      "annualized_return": 0.0,
+      "annualized_volatility": 0.0,
+      "sharpe_zero_rf": null,
+      "max_drawdown": 0.0,
+      "ending_growth_of_one": 1.0
+    }
+  }
+}
