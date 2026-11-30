@@ -5,7 +5,7 @@ deterministic until a separately tested LLM is integrated.
 """
 import json
 import re
-from datetime import datetime, time, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -26,9 +26,10 @@ st.title("AI Research Assistant")
 st.caption("Historical intelligence · Frozen V7 · Point-in-time evidence")
 
 st.info(
-    "This version retrieves real historical model results and "
-    "optional dated documents. It does not yet run Gemma. "
-    "It is not a live market feed or an automated trading advisor."
+    "This is a historical evidence tool, not a generative chatbot. "
+    "It uses frozen V7 rankings and optionally retrieves source-linked "
+    "headlines if the historical corpus is installed. "
+    "No Gemma model, live quotes, or trading recommendations are running."
 )
 
 @st.cache_data
@@ -57,6 +58,7 @@ def retrieve_documents(path, ticker, asof_day, question):
         time.min,
         tzinfo=ZoneInfo("America/New_York"),
     ).astimezone(timezone.utc)
+    earliest = cutoff - timedelta(days=10)
 
     words = set(re.findall(r"[a-z]{4,}", question.lower()))
     stop = {
@@ -87,7 +89,7 @@ def retrieve_documents(path, ticker, asof_day, question):
 
             symbols = {str(s).upper() for s in symbols}
 
-            if stamp >= cutoff or ticker not in symbols:
+            if not earliest <= stamp < cutoff or ticker not in symbols:
                 continue
 
             title = str(d.get("title", "Untitled document"))
@@ -106,6 +108,9 @@ def retrieve_documents(path, ticker, asof_day, question):
                 "text": body[:1600],
                 "source_url": url,
                 "available_at_utc": stamp.isoformat(),
+                "source_reported_date": str(d.get("source_reported_date", "")),
+                "evidence_type": str(d.get("evidence_type", "unverified")),
+                "publisher": str(d.get("publisher", "")),
             }))
 
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
@@ -140,12 +145,27 @@ with right:
     )
 
 question = st.text_area(
-    "Ask a research question",
+    "Research question (used to prioritize matching evidence)",
     value=(
         f"I own {ticker}. What evidence would I review "
         "before deciding whether to hold or sell?"
     ),
     height=100,
+)
+st.caption(
+    "Choose the stock in the dropdown: typing a different company "
+    "in your question does not change the selected model ticker."
+)
+preview = day.loc[day["ticker"] == ticker, "predicted_1d_log_return"]
+if len(preview) == 1:
+    st.metric("Historical selected-stock rank score", f"{float(preview.iloc[0]):.3f}")
+    st.caption(
+        f"Frozen V7 relative ranking for {ticker} on {selected_date}. "
+        "It is not a predicted percentage return or a trade instruction."
+    )
+st.write(
+    "Press **Analyze historical evidence** to see the model interpretation "
+    "and any previously available, source-linked headlines."
 )
 
 if st.button("Analyze historical evidence", type="primary"):
@@ -196,7 +216,7 @@ if st.button("Analyze historical evidence", type="primary"):
             "a clear trading decision."
         )
 
-    st.markdown("#### Documents available before this date")
+    st.markdown("#### Historical source evidence (prior 10 days)")
 
     documents = retrieve_documents(
         DOCS, ticker, selected_date, question
@@ -207,17 +227,25 @@ if st.button("Analyze historical evidence", type="primary"):
             with st.expander(f"[{i}] {doc['title']}"):
                 st.write(doc["text"])
                 st.caption(
-                    f"Available: {doc['available_at_utc']}"
+                    f"Publisher: {doc['publisher'] or 'Not provided'} | "
+                    f"Source-reported date: {doc['source_reported_date'] or 'Not provided'} | "
+                    f"Conservative eligibility timestamp: {doc['available_at_utc']}"
                 )
+                if doc["evidence_type"] == "headline_only":
+                    st.caption(
+                        "Headline only; this is not a verified full-article summary. "
+                        "Source dates/times have not been independently audited."
+                    )
                 st.markdown(
                     f"[Open original source]({doc['source_url']})"
                 )
     else:
         st.warning(
-            "No independently sourced, date-verified article "
-            "text is available for this stock and date. "
-            "The existing FinBERT embeddings cannot be "
-            "converted back into the original news articles."
+            "No eligible source-linked headlines have been installed "
+            "for this stock in the ten days before the selected date. "
+            "The news embeddings alone cannot reconstruct articles. "
+            "Export the original Perlmutter headlines with "
+            "scripts/export_historical_headlines.py to enable retrieval."
         )
 
     st.markdown("#### Research assessment")
@@ -245,9 +273,11 @@ if st.button("Analyze historical evidence", type="primary"):
             "percentile-rank ensemble."
         )
         st.write(
-            "Documents are eligible only if a verifiable "
-            "availability timestamp predates the selected day. "
-            "This conservative policy excludes same-day news."
+            "Headlines are eligible only when the source-reported "
+            "publication day is earlier than the historical signal day. "
+            "Source dates are not independently audited; the "
+            "conservative end-of-day eligibility timestamp is an "
+            "assumption, not a verified article publication time."
         )
 
     with st.expander("Other high-ranking stocks that day"):
