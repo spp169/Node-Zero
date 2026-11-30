@@ -179,6 +179,42 @@ or redistribute the headline dataset without permission.
 A typed question can help rank retrieved headlines, but cannot
 be answered by a conversational model yet.
 
+## Optional live local Gemma explanations (Mac)
+
+The Historical AI Assistant runs without an LLM by default.
+For a **real generative reply** to the entered question, it can
+call Ollama on `127.0.0.1:11434` only. The model never receives
+an external API request from Node Zero.
+
+1. Confirm your Mac runs macOS 14 or newer:
+
+       sw_vers -productVersion
+
+2. If compatible, install Ollama from
+   https://ollama.com/download/mac (no Homebrew required).
+   On Intel Macs, generation may be CPU-only and slow.
+3. Start Ollama, then in a Mac terminal:
+
+       ollama pull gemma3:1b
+       ollama list
+
+4. Ensure `demo_data/research_documents.jsonl` is privately copied
+   from Perlmutter into the same relative directory in the Mac
+   checkout if you want source-linked headlines. Keep the file
+   outside Git: `.gitignore` excludes it.
+5. In the Historical AI Assistant select a historical date and
+   ticker, enter a question, check **Also generate an explanation
+   using Gemma on this computer**, then click
+   **Analyze historical evidence**.
+
+Ollama is optional. If it is unavailable, the page shows the
+frozen V7 rank and a clear error instead of pretending a language
+model ran. The local Gemma text is not a validated financial
+forecast, and factual assertions must be checked against
+displayed source links. If macOS 14+ or sufficient memory
+is unavailable, record a model-generated explanation from
+an actual Perlmutter GPU run instead of claiming live inference.
+
 ## Important limitations
 
 - The historical stock universe has survivorship bias.
