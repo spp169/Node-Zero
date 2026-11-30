@@ -11,6 +11,8 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from scripts.portfolio_replay import build_account_replay
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / "runs/portfolio_test/v7_frozen_2023"
@@ -26,13 +28,23 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-.block-container {max-width:1350px;padding-top:2rem}
-h1,h2,h3 {letter-spacing:-0.035em}
-[data-testid="stMetric"] {
-    background:#17263b;
-    border:1px solid #33445c;
-    border-radius:12px;
-    padding:14px;
+.block-container {max-width:1350px;padding-top:1.8rem}
+h1,h2,h3 {letter-spacing:-0.025em}
+.stApp div[data-testid="stMetric"] {
+    background: #F4F7FB !important;
+    border: 1px solid #DCE5F0 !important;
+    border-radius: 14px;
+    padding: 16px;
+}
+.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
+.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
+    color: #132B46 !important;
+    opacity: 1 !important;
+}
+.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
+.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
+    color: #475569 !important;
+    opacity: 1 !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -105,13 +117,33 @@ with tabs[0]:
             f"{result['total_return']*100:+.2f}%",
         )
 
-    chart = equity.assign(asof_date=pd.to_datetime(equity["asof_date"])).set_index("asof_date")[
-        ["Top20", "SPY", "QQQ", "VTI", "VOO", "EqualEligible"]
-    ]
-    st.line_chart(chart, height=420)
+    st.markdown("#### Hypothetical account balance")
+    starting_capital = st.number_input(
+        "Starting capital ($)",
+        min_value=1000.0,
+        max_value=10000000.0,
+        value=10000.0,
+        step=1000.0,
+        format="%.2f",
+        help="Scales the same frozen 2023 historical strategy, without changing its trades.",
+    )
+    replay = build_account_replay(equity, starting_capital)
+
+    chart = replay.assign(
+        trading_date=pd.to_datetime(replay["asof_date"])
+    ).set_index("trading_date").rename(columns={
+        "account_value_usd": "Node Zero Top20 ($)",
+        "benchmark_value_usd": "SPY benchmark ($)",
+    })
+    st.line_chart(
+        chart[["Node Zero Top20 ($)", "SPY benchmark ($)"]],
+        height=385,
+    )
     st.caption(
-        "Indexed portfolio growth. Each date's observation includes "
-        "the subsequently realized trading cycle."
+        "Dollar values are the recorded historical equity multipliers scaled "
+        "by the hypothetical starting capital. Each plotted date reflects "
+        "the subsequent open-to-open trading cycle—not a value known "
+        "when the signal was generated. No live account is connected."
     )
 
     selected = st.select_slider(
@@ -127,11 +159,22 @@ with tabs[0]:
         (trades["asof_date"] == selected)
     ].iloc[0]
 
+    replay_row = replay.loc[replay["asof_date"] == selected].iloc[0]
+    account_value = float(replay_row["account_value_usd"])
+    benchmark_value = float(replay_row["benchmark_value_usd"])
+    cumulative_pl = float(replay_row["cumulative_pnl_usd"])
+    cycle_pl = float(replay_row["period_pnl_usd"])
+
     a, b, c, d = st.columns(4)
-    a.metric("Portfolio growth", f"{row['Top20']:.4f}×")
-    b.metric("SPY growth", f"{row['SPY']:.4f}×")
-    c.metric("Trading-cycle net return", f"{trade['net_return']*100:+.2f}%")
-    d.metric("Gross weight turnover", f"{trade['turnover']*100:.2f}%")
+    a.metric("Simulated account value", f"${account_value:,.2f}")
+    b.metric("Cumulative P/L", f"${cumulative_pl:+,.2f}")
+    c.metric("Trading-cycle P/L", f"${cycle_pl:+,.2f}")
+    d.metric("SPY comparison", f"${benchmark_value:,.2f}")
+
+    a, b, c = st.columns(3)
+    a.metric("Portfolio growth factor", f"{row['Top20']:.4f}×")
+    b.metric("Trading-cycle net return", f"{trade['net_return']*100:+.2f}%")
+    c.metric("Weight turnover", f"{trade['turnover']*100:.2f}%")
 
     st.caption(
         "Turnover sums absolute portfolio-weight changes. "
@@ -171,6 +214,33 @@ with tabs[0]:
         "it does not represent a predicted percentage return."
     )
 
+    with st.expander("Historical trading cycles and costs"):
+        st.write(
+            "This is a research backtest, not a brokerage ledger. "
+            "The source file records which stocks were selected and the "
+            "portfolio-level return, turnover, and fee fraction for each "
+            "cycle. It does not include share quantities, exact dollar "
+            "allocations per stock, deposits, or withdrawals."
+        )
+        cycle_history = trades.loc[
+            trades["strategy"] == "Top20",
+            ["asof_date", "entry_open", "exit_open", "number_holdings",
+             "net_return", "turnover", "fee_fraction"],
+        ].copy()
+        cycle_history["Net return (%)"] = cycle_history["net_return"] * 100
+        cycle_history["Turnover (%)"] = cycle_history["turnover"] * 100
+        cycle_history["Recorded fee fraction (%)"] = (
+            cycle_history["fee_fraction"] * 100
+        )
+        st.dataframe(
+            cycle_history[[
+                "asof_date", "entry_open", "exit_open", "number_holdings",
+                "Net return (%)", "Turnover (%)",
+                "Recorded fee fraction (%)",
+            ]].tail(20),
+            hide_index=True, width="stretch",
+        )
+
 with tabs[1]:
     st.subheader("Historical Stock Research")
     ticker = st.selectbox(
@@ -185,9 +255,8 @@ with tabs[1]:
 
     st.metric("Available historical observations", len(history))
     st.line_chart(
-        history.set_index("asof_date")[
-            "predicted_1d_log_return"
-        ],
+        history.assign(asof_date=pd.to_datetime(history["asof_date"]))
+        .set_index("asof_date")["predicted_1d_log_return"],
         height=350,
     )
     st.caption(
@@ -358,10 +427,48 @@ with tabs[2]:
 
     st.caption(
         "Global batch size remained 16 at 4, 8, and 16 GPUs. "
-        "Measured speedup from 4 to 16 GPUs was 2.501x, "
-        "with 62.5% scaling efficiency. "
-        "These were short training-performance experiments."
+        "The 2.501x speedup was an initial short-run measurement. "
+        "The three-seed repeated benchmark below is the more complete result."
     )
+
+    st.divider()
+    st.markdown("#### Repeated fixed-global-batch training")
+    repeated_path = ROOT / "results/v7_scaling/fixed_batch_repeated_summary.csv"
+    if repeated_path.exists():
+        repeated = pd.read_csv(repeated_path).sort_values("gpus")
+        if {"gpus", "mean_dates_per_second", "sd_dates_per_second"}.issubset(repeated):
+            st.bar_chart(repeated.set_index("gpus")[["mean_dates_per_second"]])
+            st.dataframe(
+                repeated.round(3), hide_index=True, width="stretch"
+            )
+            st.caption(
+                "Global batch 16, 12 epochs per run, first two excluded "
+                "from measurement. Three seeds per GPU count. "
+                "49.99 to 148.53 trading-date examples/second from 4 to 16 GPUs "
+                "(2.971x speedup; approximately 74.3% parallel efficiency)."
+            )
+
+    st.divider()
+    st.markdown("#### Actual six-model ensemble inference")
+    ensemble_path = ROOT / "results/v7_scaling/ensemble_inference_summary.csv"
+    if ensemble_path.exists():
+        ensemble = pd.read_csv(ensemble_path).sort_values("gpus")
+        st.bar_chart(
+            ensemble.set_index("gpus")[["ensemble_requests_per_second"]]
+        )
+        st.dataframe(ensemble.round(3), hide_index=True, width="stretch")
+        st.caption(
+            "Six frozen V7 checkpoints, 60 full-ensemble requests per "
+            "configuration on 2022 validation dates; includes model "
+            "forwards and distributed score aggregation, excludes "
+            "checkpoint loading and market-data fetching. The 8-GPU "
+            "configuration assigns six checkpoints to six ranks."
+        )
+
+    util_path = ROOT / "results/v7_scaling/gpu_utilization_profile.md"
+    if util_path.exists():
+        with st.expander("GPU utilization: one-second nvidia-smi samples"):
+            st.markdown(util_path.read_text())
 
 with tabs[3]:
     st.subheader("About Node Zero")
@@ -387,52 +494,3 @@ with tabs[3]:
         "and historical performance does not establish "
         "predictive profitability."
     )
-
-
-# NODEZERO_CONTRAST_FIX_V1
-st.markdown("""
-<style>
-/* Light, readable cards for financial and GPU metrics. */
-.stApp div[data-testid="stMetric"] {
-    background: #F4F7FB !important;
-    border: 1px solid #DCE5F0 !important;
-    border-radius: 14px !important;
-    padding: 18px !important;
-    box-shadow: 0 2px 5px rgba(20, 40, 70, 0.04);
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #132B46 !important;
-    opacity: 1 !important;
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-
-# NODEZERO_READABLE_METRICS
-st.markdown("""
-<style>
-div[data-testid="stMetric"] {
-    background: #F1F5FA !important;
-    border: 1px solid #D8E2EE !important;
-    border-radius: 12px !important;
-    padding: 18px !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #152B46 !important;
-    opacity: 1 !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
