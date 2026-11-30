@@ -1,0 +1,79 @@
+"""Check the complete portable Node Zero Streamlit demo.
+
+Run with the same Python environment as Streamlit:
+    python scripts/check_demo.py
+"""
+from pathlib import Path
+
+from streamlit.testing.v1 import AppTest
+
+ROOT = Path(__file__).resolve().parents[1]
+PAGES = [
+    "scripts/nodezero_app.py",
+    "scripts/pages/1_Financial_Intelligence.py",
+    "scripts/pages/2_2026_Market_Research.py",
+    "scripts/pages/4_Historical_AI_Assistant.py",
+]
+
+
+def start(page):
+    app = AppTest.from_file(str(ROOT / page), default_timeout=60).run()
+    assert not app.exception, (page, [e.message for e in app.exception])
+    print("PASS: loads", page)
+    return app
+
+
+def metric(app, label):
+    items = [item.value for item in app.metric if item.label == label]
+    assert len(items) == 1, f"Expected one metric {label}; got {items}"
+    return items[0]
+
+
+def main():
+    app = start(PAGES[0])
+    assert metric(app, "Simulated account value") == "$8,223.38"
+    capital = [x for x in app.number_input if x.label == "Starting capital ($)"]
+    assert len(capital) == 1
+    capital[0].set_value(20000.0)
+    app.run()
+    assert not app.exception
+    assert metric(app, "Simulated account value") == "$16,446.75"
+    print("PASS: dollar account replay responds to capital input")
+
+    financial = start(PAGES[1])
+    [x for x in financial.text_area if x.label == "News text"][0].set_value(
+        "NVIDIA reports strong demand for its latest AI accelerators"
+    )
+    financial.run()
+    [x for x in financial.button if x.label == "Analyze news"][0].click().run()
+    assert not financial.exception
+    assert any("ABSTAIN" in str(x.value) for x in financial.info)
+    print("PASS: news scenario returns an abstention")
+
+    ipo = start(PAGES[1])
+    inputs = {
+        "IPO company": "Example Company",
+        "Annual revenue ($), optional": "100000000",
+        "Implied equity valuation ($), optional": "1000000000",
+    }
+    for label, value in inputs.items():
+        [x for x in ipo.text_input if x.label == label][0].set_value(value)
+    ipo.run()
+    [x for x in ipo.button if x.label == "Analyze IPO scenario"][0].click().run()
+    assert not ipo.exception
+    assert metric(ipo, "Implied price-to-sales multiple") == "10.00×"
+    print("PASS: IPO ratio uses provided assumptions")
+
+    start(PAGES[2])
+    assistant = start(PAGES[3])
+    [x for x in assistant.button if x.label == "Analyze historical evidence"][0].click().run()
+    assert not assistant.exception
+    assert not assistant.error
+    assert len(assistant.metric) >= 3
+    print("PASS: historical stock evidence submits safely")
+
+    print("\nPASS: all portable-demo smoke checks")
+
+
+if __name__ == "__main__":
+    main()
