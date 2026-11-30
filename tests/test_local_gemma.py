@@ -29,7 +29,9 @@ def test_prompt_uses_selected_date_rank_and_only_supplied_headlines():
     assert '"historical_signal_date": "2023-04-04"' in prompt
     assert '"source_url": "https://example.org/story"' in prompt
     assert "No calibrated one-day" in prompt
-    assert "Do not make a personalized" in messages[0]["content"]
+    assert "Do not advise buying, selling, or holding" in messages[0]["content"]
+    assert "DOES NOT measure risk, stability" in messages[0]["content"]
+    assert "headlines only" in messages[1]["content"].lower()
 
 
 def test_invalid_rank_rejected():
