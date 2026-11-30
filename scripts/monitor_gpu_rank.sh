@@ -6,6 +6,9 @@ set -euo pipefail
 : "${SLURM_LOCALID:?Missing local GPU rank}"
 : "${NZ_MONITOR_DIR:?Missing monitoring output directory}"
 
+# Keep nvidia-smi timestamps consistent with UTC training markers.
+export TZ=UTC
+
 mkdir -p "$NZ_MONITOR_DIR"
 
 NODE="$(hostname)"

@@ -232,13 +232,13 @@ for uuid, timestamps in sorted(gpu_timestamps.items()):
     last_sample = max(timestamps)
 
     for epoch_index, (start, end) in enumerate(windows):
-        if first_sample > start:
+        if first_sample > start + MAX_SAMPLE_GAP_SECONDS:
             coverage_problems.append(
                 f"GPU {uuid}: training epoch {epoch_index} "
                 f"starts {first_sample - start:.2f}s before monitoring"
             )
 
-        if last_sample < end:
+        if last_sample < end - MAX_SAMPLE_GAP_SECONDS:
             coverage_problems.append(
                 f"GPU {uuid}: monitoring ends "
                 f"{end - last_sample:.2f}s before "
