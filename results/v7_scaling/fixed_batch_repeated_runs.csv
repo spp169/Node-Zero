@@ -1,0 +1,10 @@
+seed,gpus,global_batch,measured_epochs,dates_per_second,peak_memory_gib,source
+7,4,16,10,51.63719325409514,23.942183017730713,runs/v7_fixedbatch_repeat_4gpu_seed7_62311919/metrics.jsonl
+7,8,16,10,95.67790543258583,12.798233032226562,runs/v7_fixedbatch_repeat_8gpu_seed7_62311920/metrics.jsonl
+7,16,16,10,148.4238677473583,7.216989994049072,runs/v7_fixedbatch_repeat_16gpu_seed7_62311922/metrics.jsonl
+123,4,16,10,51.797708814228116,23.942183017730713,runs/v7_fixedbatch_repeat_4gpu_seed123_62313574/metrics.jsonl
+123,8,16,10,95.66287853609228,12.798233032226562,runs/v7_fixedbatch_repeat_8gpu_seed123_62313575/metrics.jsonl
+123,16,16,10,148.86582337348966,7.216989994049072,runs/v7_fixedbatch_repeat_16gpu_seed123_62313579/metrics.jsonl
+2026,4,16,10,46.54958959066947,23.942183017730713,runs/v7_fixedbatch_repeat_4gpu_seed2026_62314425/metrics.jsonl
+2026,8,16,10,87.1721596572319,12.798233032226562,runs/v7_fixedbatch_repeat_8gpu_seed2026_62314426/metrics.jsonl
+2026,16,16,10,148.29110798441724,7.216989994049072,runs/v7_fixedbatch_repeat_16gpu_seed2026_62314427/metrics.jsonl

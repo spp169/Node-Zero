@@ -1,0 +1,162 @@
+# Node Zero — Final Demonstration and Research Guide
+
+## Project overview
+
+Node Zero is a distributed deep-learning research system for
+historical stock ranking, financial-news representations,
+portfolio simulation, and GPU-performance evaluation.
+
+Its primary research question is whether a multimodal Transformer
+can learn useful historical stock-ranking signals while scaling
+efficiently across multiple GPUs.
+
+The application is a research prototype, not an investment service.
+
+## Dataset
+
+The original processed research universe contains 125 stocks.
+
+| Split | Trading-date examples | Signal-date range |
+|---|---:|---|
+| Train | 2,868 | 2010-08-05 to 2021-12-23 |
+| Validation | 246 | 2022-01-03 to 2022-12-22 |
+| Frozen test | 245 | 2023-01-03 to 2023-12-21 |
+
+Each example uses a 120-trading-day history window and
+16 market features per stock, plus available precomputed
+financial-news embeddings.
+
+Training examples represent dates with multiple stocks, not
+2,868 independent individual-stock observations.
+
+## Model architecture
+
+- V7 Large Transformer
+- 12 Transformer layers
+- Hidden dimension: 768
+- Eight attention heads
+- FinBERT financial-news representations
+- Six separately trained checkpoints
+- Ensemble combining daily percentile-rank scores
+
+The six frozen checkpoints and their SHA-256 hashes are recorded in
+v7_final_evaluation_freeze.json.
+
+## Distributed training
+
+Training used PyTorch DistributedDataParallel (DDP) and NCCL
+on NERSC Perlmutter A100 GPUs.
+
+Each GPU processes different training batches and synchronizes
+gradients before optimizer updates.
+
+Experiments covered 4, 8, and 16 GPUs and evaluated
+training throughput, inference throughput, memory, and scaling.
+
+## Main measured performance results
+
+- Fixed-per-GPU-batch training, 4 to 16 GPUs:
+  3.893x throughput speedup, 97.3% efficiency.
+- Initial fixed-global-batch training, 4 to 16 GPUs:
+  2.501x speedup, 62.5% efficiency.
+- Single-checkpoint replicated inference, 1 to 16 GPUs:
+  15.951x throughput speedup.
+- Full six-checkpoint ensemble, one GPU:
+  6.278 requests/second; approximately 159.28 ms/request.
+  Checkpoint loading was measured separately.
+
+See results/v7_scaling/ for experiment-specific methods,
+measurements, caveats, and additional completed experiments.
+
+## Model-quality results
+
+2022 validation, six-seed average daily Spearman IC:
+
+- Price only: 0.038352
+- Price + news: 0.038408
+
+The mean difference was approximately +0.000056.
+Adding news did not produce consistent validation improvements.
+
+Four experiments extended training from 30 to 45 epochs.
+None improved its best validation IC beyond the first 30 epochs.
+
+Frozen 2023 historical portfolio results:
+
+- Top20 strategy: -17.77%
+- SPY: +25.35%
+
+The strategy underperformed in the held-out evaluation.
+Distributed computing success does not establish trading success.
+
+## Run the recorded-demo application
+
+Create an environment and install the demo dependencies:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements-demo.txt
+
+Launch:
+
+    streamlit run scripts/nodezero_app.py
+
+Open the local Streamlit URL displayed by the terminal.
+
+The portable demo uses the saved historical evaluation
+files under demo_data/v7_frozen_2023.
+
+GPU training, benchmark reproduction, and checkpoint inference
+require additional data, weights, and a compatible GPU environment.
+
+## Application sections
+
+1. Portfolio Simulator: frozen 2023 historical evaluation.
+2. Historical Stock Research: historical stock-ranking outputs.
+3. Distributed AI: actual GPU measurements.
+4. Project Overview: methods, findings, and limitations.
+5. Financial Intelligence: rule-based headline and IPO scenarios.
+6. 2026 Market Research: sourced IPO information and a
+   dated market-data snapshot.
+
+The financial-news and IPO forms are scenario-analysis tools.
+They do not perform online RAG or live FinBERT inference.
+
+The 2026 market snapshot is stored, timestamped data.
+It is not a streaming market feed.
+
+## Important limitations
+
+- The historical stock universe has survivorship bias.
+- Historical news timestamps have availability limitations.
+- The learned relationship graph is not populated in V7.
+- The 2023 held-out strategy underperformed.
+- Ensemble percentile ranks are not dollar-price targets.
+- V7 has not been validated for live 2026 stock predictions.
+- Recently listed companies are covered by a separate
+  research workflow, not the historical V7 forecasting pipeline.
+
+## Reproduction and source files
+
+- scripts/: application, experiments and benchmark scripts
+- slurm/: Perlmutter batch-job launchers
+- nodezero_v7/: model implementation
+- nodezero_v6/: dataset and preprocessing components
+- results/v7_scaling/: measured experiment reports
+- demo_data/: portable, historical demo outputs
+- tests/: software tests
+- v7_final_evaluation_freeze.json: frozen evaluation manifest
+
+The full training datasets and six model checkpoints are
+stored separately on Perlmutter and are not part of the
+small GitHub demonstration bundle.
+
+## Presentation
+
+The 15-minute presentation covers the project goal,
+implementation progress, GPU-hour consumption, observed GPU
+utilization, distributed performance, financial evaluation,
+limitations, and lessons learned.
+
+The website demonstration is recorded so that it does not
+depend on an active Perlmutter allocation during the talk.

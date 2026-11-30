@@ -185,3 +185,7 @@ Evaluation output:
 
 The large checkpoints, datasets, and full generated results
 remain on Perlmutter and are not stored directly in Git.
+
+## Final demo and research results
+
+See [DEMO_README.md](DEMO_README.md) for setup, datasets, GPU measurements, evaluation results, and presentation details.
