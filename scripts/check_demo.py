@@ -43,6 +43,9 @@ def main():
     print("PASS: dollar account replay responds to capital input")
 
     financial = start(PAGES[1])
+    company_choices = [x for x in financial.selectbox if x.label == "Primary affected company"][0]
+    assert len(company_choices.options) >= 100, "Model universe is not in company selector"
+    print("PASS: financial intelligence recognizes full frozen V7 stock universe")
     [x for x in financial.text_area if x.label == "News text"][0].set_value(
         "NVIDIA reports strong demand for its latest AI accelerators"
     )
@@ -52,6 +55,16 @@ def main():
     assert any("ABSTAIN" in str(x.value) for x in financial.info)
     assert any("Headline Scenario Results" in x.value for x in financial.markdown)
     print("PASS: news scenario uses explicit abstention and correct labels")
+
+    # A manually supplied external ticker must not be forced into 14 hardcoded names.
+    company_choices.set_value("Other ticker (manual entry)")
+    financial.run()
+    [x for x in financial.text_input if x.label == "Enter stock ticker"][0].set_value("FUTUREIPO")
+    financial.run()
+    [x for x in financial.button if x.label == "Analyze news"][0].click().run()
+    assert not financial.exception
+    assert metric(financial, "Selected company") == "FUTUREIPO"
+    print("PASS: manual ticker scenario does not invent trained model coverage")
 
     ipo = start(PAGES[1])
     inputs = {
@@ -66,6 +79,13 @@ def main():
     assert not ipo.exception
     assert metric(ipo, "Implied price-to-sales multiple") == "10.00×"
     print("PASS: IPO ratio uses provided assumptions")
+    [x for x in ipo.text_input if x.label == "Annual revenue ($), optional"][0].set_value("0")
+    ipo.run()
+    [x for x in ipo.button if x.label == "Analyze IPO scenario"][0].click().run()
+    assert not ipo.exception
+    assert ipo.error, "Zero revenue should generate a validation error"
+    assert not any(x.label == "Implied price-to-sales multiple" for x in ipo.metric)
+    print("PASS: invalid IPO inputs cannot display stale valuation")
 
     start(PAGES[2])
     assistant = start(PAGES[3])
