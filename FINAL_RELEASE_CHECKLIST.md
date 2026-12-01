@@ -127,11 +127,26 @@ COMPLETED with exit 0:0**, including the short 18-layer 4-GPU pilot
 metric values. The pilot completed 3 epochs with 10.64 GiB peak
 PyTorch memory and best observed 2022 validation IC of 0.03102.
 
-**Publish the depth results:** With `module load pytorch` run
-`python scripts/summarize_v7_depth_regular4gpu.py` and
-`python scripts/summarize_v7_depth_full16gpu.py`; verify both summaries
-against the underlying `runs/*/metrics.jsonl` files. These scripts
-exclude incomplete epoch logs and never evaluate on 2023.
+**Depth summaries now validated on Perlmutter (November 30):** The
+four-GPU controlled 12-epoch summary wrote
+`results/v7_scaling/regular4gpu_depth_summary.csv`; six/twelve/eighteen
+layers achieved 74.933/38.073/26.252 trading-date examples/s
+after warmup, with peak allocated memory 3.793/7.217/10.645 GiB.
+
+The full sixteen-GPU 30-epoch summary confirmed **4 of 4 complete
+runs**, writing `results/v7_scaling/full16gpu_depth_summary.csv`
+and an epoch-level CSV. The two 6-layer runs (seeds 42/123) achieved
+274.518/274.382 dates/s, with best 2022 validation IC
+0.04219/0.03082. The two 18-layer runs achieved
+104.143/104.236 dates/s, with best IC 0.04688/0.03469.
+Peak PyTorch allocated memory was 3.793 versus 10.645 GiB.
+These are **validation-selected** metrics; they do not show 2023
+test profitability. Present the short and full training studies
+separately.
+
+**Still required:** review the generated small CSVs, then commit and
+push the three specific files. The portable Streamlit dashboard only
+displays them after they are on GitHub.
 
 Reported, completed experiments include:
 
@@ -169,10 +184,15 @@ Do not tune frozen 2023 test checkpoints using those results.
   or personalized trading recommendation may be generated.
 - [ ] Run all new network-free unit tests and complete Streamlit
   AppTest. Read `CURRENT_MARKET_RESEARCH.md`.
-- [ ] If remaining Iris allocation and presentation time permit,
-  perform the controlled 4-job 16-GPU learning-rate comparison.
+- [ ] Four 16-GPU price/news learning-rate runs were **submitted**
+  November 30: separate seed42 `62337305`, equal seed42
+  `62337307`, separate seed123 `62337308` and equal seed123
+  `62337319`. They were pending at initial queue checks;
+  later partial epoch logs appeared for seed42 runs.
+  Do **not** resubmit these jobs. Check `sacct` for actual
+  completion, then run `python scripts/summarize_v7_lr_16gpu.py`.
+  Publish paired IC only when all four complete and validate.
   Do not consume compute merely to raise project-hour totals.
-  Details and commands: `FINAL_GPU_EXPERIMENTS.md`.
 
 ## 5. Team integration and merge
 
