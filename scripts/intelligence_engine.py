@@ -168,3 +168,61 @@ def analyze_ipo(company: str, industry: str, offer_price: Optional[float], annua
             "reason": "Pricing, valuation, financial statements, dilution, profitability, lockups, market conditions and historical comparable IPO outcomes must be checked. A private issuer has no ordinary historical public-stock sequence.",
             "evidence": "Only manually provided inputs; no prospectus or real-time listing data verified.",
             "user_inputs": inputs}
+
+
+def project_ipo_scenarios(
+    annual_revenue: float,
+    initial_equity_valuation: float,
+    revenue_growth_pct: dict[str, float],
+    future_price_to_sales: dict[str, float],
+    years: int = 1,
+    offer_price: Optional[float] = None,
+) -> list[dict]:
+    """Illustrative bull/base/bear arithmetic, NOT future-return predictions.
+
+    The user provides all rates and multiples. Revenue multiples are
+    applied to forecast *scenario* revenue, and dilution/debt changes
+    are deliberately unmodeled. Not valid for a model buy/sell signal.
+    """
+    if (not math.isfinite(annual_revenue) or annual_revenue <= 0 or
+            not math.isfinite(initial_equity_valuation) or
+            initial_equity_valuation <= 0):
+        raise ValueError("Enter positive finite revenue and initial equity valuation.")
+    if isinstance(years, bool) or not isinstance(years, int) or not 1 <= years <= 5:
+        raise ValueError("Scenario horizon must be between 1 and 5 years.")
+    if offer_price is not None and (
+        not math.isfinite(offer_price) or offer_price <= 0
+    ):
+        raise ValueError("Offer price must be positive if supplied.")
+
+    expected = {"Bear", "Base", "Bull"}
+    if set(revenue_growth_pct) != expected or set(future_price_to_sales) != expected:
+        raise ValueError("Supply Bear, Base and Bull assumptions.")
+    results = []
+    for name in ("Bear", "Base", "Bull"):
+        growth = float(revenue_growth_pct[name])
+        multiple = float(future_price_to_sales[name])
+        if not math.isfinite(growth) or growth <= -100 or growth > 1000:
+            raise ValueError(f"{name} annual revenue-growth assumption is invalid.")
+        if not math.isfinite(multiple) or multiple <= 0 or multiple > 1000:
+            raise ValueError(f"{name} future price-to-sales assumption is invalid.")
+        future_revenue = annual_revenue * (1 + growth / 100.0) ** years
+        assumed_future_equity_value = future_revenue * multiple
+        scenario_return_pct = (
+            (assumed_future_equity_value / initial_equity_valuation) - 1
+        ) * 100.0
+        results.append({
+            "scenario": name,
+            "horizon_years": years,
+            "assumed_annual_revenue_growth_pct": growth,
+            "assumed_future_price_to_sales": multiple,
+            "scenario_revenue_usd": future_revenue,
+            "scenario_equity_value_usd": assumed_future_equity_value,
+            "scenario_change_vs_offer_valuation_pct": scenario_return_pct,
+            "implied_price_usd_if_no_dilution": (
+                offer_price * (1 + scenario_return_pct / 100)
+                if offer_price is not None else None
+            ),
+            "measured_prediction": False,
+        })
+    return results
