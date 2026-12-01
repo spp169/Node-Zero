@@ -123,7 +123,7 @@ if snapshot:
                     f"{article['publisher']} · Published UTC: "
                     f"{article['published_at_utc']} · Headline only"
                 )
-                st.link_button("Open original article / provider", article["url"])
+                st.link_button("Open source / news aggregator", article["url"])
         st.caption(
             "The headlines have not been independently verified. "
             "Their publication timestamps are provider-reported. "
@@ -134,6 +134,21 @@ if snapshot:
             snapshot.get("news_error") or
             "No dated news evidence returned by the provider."
         )
+
+    st.markdown("#### Optional business-event hypothesis")
+    hypothetical_event = st.text_area(
+        "Unverified / hypothetical event to discuss (optional)",
+        value="",
+        placeholder=(
+            "Example: A major AI customer shifts some NVIDIA GPU "
+            "purchases to Google TPUs"
+        ),
+        height=75,
+    )
+    st.caption(
+        "Your entered event is treated as an UNVERIFIED hypothesis, "
+        "not as an article, sourced market development or prediction."
+    )
 
     st.markdown("#### Ask the local AI to synthesize the evidence")
     question = st.text_area(
@@ -154,7 +169,10 @@ if snapshot:
     if st.button("Generate evidence-grounded analysis"):
         try:
             with st.spinner("Gemma is analyzing the downloaded evidence..."):
-                response = ask_local_market_research(question, snapshot)
+                evidence = dict(snapshot)
+                if hypothetical_event.strip():
+                    evidence["user_hypothetical_headline"] = hypothetical_event.strip()
+                response = ask_local_market_research(question, evidence)
             st.markdown("#### Experimental Gemma research interpretation")
             st.write(response)
             st.caption(
