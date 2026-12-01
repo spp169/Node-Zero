@@ -13,6 +13,7 @@ PAGES = [
     "scripts/pages/1_Financial_Intelligence.py",
     "scripts/pages/2_2026_Market_Research.py",
     "scripts/pages/4_Historical_AI_Assistant.py",
+    "scripts/pages/5_Current_Market_Research.py",
 ]
 
 
@@ -94,6 +95,12 @@ def main():
     assert not assistant.error
     assert len(assistant.metric) >= 3
     print("PASS: historical stock evidence submits safely")
+
+    market = start(PAGES[4])
+    assert not market.exception
+    assert any(x.label == "Ticker" for x in market.text_input)
+    assert any(x.label == "Refresh market evidence" for x in market.button)
+    print("PASS: optional current-market page renders without network access")
 
     print("\nPASS: all portable-demo smoke checks")
 
