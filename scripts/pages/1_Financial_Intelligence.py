@@ -1,9 +1,10 @@
 """Node Zero financial scenario analysis: clearly separated from V7 inference."""
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import sys
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -14,6 +15,8 @@ if str(SCRIPTS) not in sys.path:
 
 from intelligence_engine import COMPANIES, analyze_news, analyze_ipo, project_ipo_scenarios
 from local_gemma import ask_local_market_research
+from current_market_data import fetch_market_research, validate_ticker
+from ipo_news_research import fetch_issuer_news, load_local_ipo_headlines, validate_window
 from ui_style import apply_theme
 
 
@@ -244,6 +247,134 @@ with ipo:
     revenue_str = st.text_input("Annual revenue ($), optional")
     val_str = st.text_input("Implied equity valuation ($), optional")
     growth_str = st.text_input("Revenue growth (%), optional")
+    st.markdown("#### Company history and recently published news")
+    st.caption(
+        "Search source-linked headlines about the named issuer, including "
+        "a historical date range and the latest 30 days. This can work "
+        "before an IPO, when no listed-stock ticker exists. Source-reported "
+        "dates are not independently audited and search results are not a "
+        "complete news archive."
+    )
+    old_a, old_b = st.columns(2)
+    historic_start = old_a.date_input(
+        "Older-news start",
+        value=date.today() - timedelta(days=365),
+        key="nz_ipo_old_start",
+    )
+    historic_end = old_b.date_input(
+        "Older-news end",
+        value=date.today() - timedelta(days=31),
+        key="nz_ipo_old_end",
+    )
+    news_key = (company.strip().casefold(),
+                historic_start.isoformat(), historic_end.isoformat())
+    if st.button("Fetch recent and historical issuer headlines"):
+        st.session_state.pop("nz_ipo_news", None)
+        try:
+            if not company.strip():
+                raise ValueError("Enter the issuer's name before fetching news.")
+            validate_window(historic_start, historic_end)
+            now = datetime.now(timezone.utc)
+            recent_start = (now - timedelta(days=30)).date()
+            recent = []
+            older = []
+            local = []
+            errors = []
+            try:
+                recent = fetch_issuer_news(
+                    company.strip(), recent_start, now.date(),
+                    retrieved_at=now,
+                )["headlines"]
+            except RuntimeError as exc:
+                errors.append("Recent news: " + str(exc))
+            try:
+                older = fetch_issuer_news(
+                    company.strip(), historic_start, historic_end,
+                    retrieved_at=now,
+                )["headlines"]
+            except RuntimeError as exc:
+                errors.append("Older news: " + str(exc))
+            try:
+                local = load_local_ipo_headlines(
+                    ROOT / "demo_data/research_documents.jsonl",
+                    company.strip(), historic_start, historic_end,
+                )
+            except (OSError, ValueError) as exc:
+                errors.append("Optional local archive: " + str(exc))
+            st.session_state["nz_ipo_news"] = {
+                "key": news_key,
+                "retrieved_at_utc": now.isoformat(),
+                "recent": recent,
+                "older": older,
+                "local_archive": local,
+                "errors": errors,
+            }
+        except ValueError as exc:
+            st.error(str(exc))
+
+    ipo_news = st.session_state.get("nz_ipo_news")
+    if ipo_news and ipo_news["key"] != news_key:
+        ipo_news = None
+    if ipo_news:
+        st.caption("Retrieved at UTC: " + ipo_news["retrieved_at_utc"])
+        for error in ipo_news["errors"]:
+            st.warning(error)
+        for label, items in [
+            ("Recent issuer headlines (last 30 days)", ipo_news["recent"]),
+            ("Older headlines (selected date range)", ipo_news["older"]),
+            ("Optional local historical archive (2010–2023)", ipo_news["local_archive"]),
+        ]:
+            st.markdown(f"**{label}** · {len(items)} found")
+            for item in items:
+                with st.expander(item["title"]):
+                    st.caption(
+                        f"Source: {item['publisher']} · "
+                        f"Reported date / availability: "
+                        f"{item.get('source_reported_day') or item['published_at_utc']}"
+                    )
+                    st.link_button("Open news source or aggregator", item["url"])
+        if not any(ipo_news[key] for key in ("recent", "older", "local_archive")):
+            st.info(
+                "No dated, linked issuer headlines were returned. "
+                "The aggregator may have incomplete historical coverage; "
+                "this is not proof that no such reporting exists."
+            )
+
+    st.markdown("#### Post-listing observations (optional)")
+    public_ticker = st.text_input(
+        "Public stock ticker, only if already listed (optional)",
+        placeholder="e.g. ANT — leave blank for a future or unlisted IPO",
+        key="nz_ipo_public_symbol",
+    ).strip().upper()
+    if st.button("Fetch observed post-listing stock data"):
+        st.session_state.pop("nz_ipo_market", None)
+        try:
+            valid_symbol = validate_ticker(public_ticker)
+            with st.spinner("Retrieving dated price observations and source headlines..."):
+                fetched_market = fetch_market_research(valid_symbol)
+            st.session_state["nz_ipo_market"] = fetched_market
+        except (ValueError, RuntimeError) as exc:
+            st.error(str(exc))
+    ipo_market = st.session_state.get("nz_ipo_market")
+    if ipo_market and ipo_market.get("ticker") != public_ticker:
+        ipo_market = None
+    if ipo_market:
+        observed = ipo_market["stock"]
+        st.caption(
+            f"Latest observed adjusted-close bar: {observed['bar_date']} · "
+            f"Retrieved UTC: {ipo_market['retrieved_at_utc']}. "
+            "These data reflect AFTER listing, not pre-IPO information."
+        )
+        q1, q2, q3 = st.columns(3)
+        q1.metric("Observed adjusted share close", f"${observed['last_adjusted_close']:,.2f}")
+        move = observed.get("observed_5_session_change_pct")
+        q2.metric("Observed 5-session movement", f"{move:+.2f}%" if move is not None else "N/A")
+        q3.metric("Available trading sessions", observed["n_sessions"])
+        st.caption(
+            "See Current Market Research for a detailed stock/SPY/QQQ "
+            "comparison and additional source-linked headlines."
+        )
+
     ipo_inputs = (company.strip(), industry, price_str.strip(),
                   revenue_str.strip(), val_str.strip(), growth_str.strip())
 
