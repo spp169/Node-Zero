@@ -528,6 +528,37 @@ with tabs[2]:
             "and publish its validated small CSV summary."
         )
 
+
+    st.markdown("#### News-branch learning-rate ablation · 16 GPUs")
+    lr_path = ROOT / "results/v7_scaling/news_learning_rate_16gpu.csv"
+    paired_path = ROOT / "results/v7_scaling/news_learning_rate_16gpu_paired.csv"
+    if lr_path.exists():
+        lr_table = pd.read_csv(lr_path)
+        st.dataframe(lr_table.round(6), hide_index=True, width="stretch")
+        if paired_path.exists():
+            paired_lr = pd.read_csv(paired_path)
+            st.bar_chart(
+                paired_lr.set_index("seed")[
+                    ["equal_lr_ic", "separate_lr_ic"]
+                ],
+                stack=False,
+            )
+            st.caption(
+                "Paired 2022 validation IC: price LR=0.0003 in all runs, "
+                "news LR=0.0001 (separate) versus 0.0003 (equal). "
+                "Twelve Transformer layers, two seeds, 30 full epochs "
+                "and 16 GPUs. These are exploratory validation results; "
+                "they do not establish profitability on the frozen 2023 test."
+            )
+        else:
+            st.caption("Paired seed comparison is not yet validated.")
+    else:
+        st.caption(
+            "A controlled 16-GPU paired-seed price/news learning-rate "
+            "study has launch scripts, but no complete measured results "
+            "have been published yet."
+        )
+
 with tabs[3]:
     st.subheader("Project Scope, Methods & Findings")
     st.write(
