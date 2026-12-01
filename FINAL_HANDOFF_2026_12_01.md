@@ -1,5 +1,13 @@
 # Node Zero — December 1 Final Experiment and Git Handoff
 
+## December 1 release-test audit
+
+Perlmutter's numerical test run produced **51 passed, 1 failed** before the test-only precision fix. The failing test was `test_price_and_news_learning_rates_differ`, whose exact floating-point ratio assertion compared `0.0003 == 3 * 0.0001`. The optimizer parameter-group assertions passed. The comparison has now been changed in the review branch to `pytest.approx(..., rel=1e-12)`; **a fresh test run is still required**.
+
+The separate Streamlit AppTest smoke suite reported **PASS: all portable-demo smoke checks** across the landing page, frozen portfolio replay, stock universe, headline abstention, IPO scenario calculations, historical assistant and offline current-market page. Streamlit emitted a deprecated `use_container_width` notice and bare-mode `ScriptRunContext` warnings; those were not smoke-test failures.
+
+Perlmutter's `git status --short` also revealed unrelated untracked backups, logs, unexpected quote-named files and historical scripts. Do not use `git add .`; inspect those names and curate only intended source files and small result CSVs for any push.
+
 ## Final verified learning-rate findings — December 1, 2026
 
 **Status:** All 12 of 12 runs passed the complete-epoch log validator and the eight new Slurm jobs finished with exit code `0:0`. The two paired CSVs in `results/v7_scaling/` reproduce the validated terminal output (2022 validation only):
