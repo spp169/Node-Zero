@@ -13,6 +13,8 @@ are available. Additional model-depth comparisons are queued separately.
 summary and setup instructions.**
 
 **Original feedback audit:** [PROJECT_FEEDBACK_STATUS.md](PROJECT_FEEDBACK_STATUS.md).
+**Current/2026 market research:** [CURRENT_MARKET_RESEARCH.md](CURRENT_MARKET_RESEARCH.md).
+**Final controlled GPU jobs:** [FINAL_GPU_EXPERIMENTS.md](FINAL_GPU_EXPERIMENTS.md).
 **Final release gates:** [FINAL_RELEASE_CHECKLIST.md](FINAL_RELEASE_CHECKLIST.md). Earlier sections below preserve
 the chronological November 27 development record; statements about
 pending experiments or reserved test data describe the status *at that
