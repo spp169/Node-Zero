@@ -56,7 +56,7 @@ if snapshot and snapshot["ticker"] != symbol_input.strip().upper():
     snapshot = None
 
 def fmt_pct(value):
-    return f"{value:+.2f}%" if value is not None else "Insufficient data"
+    return f"{value:+.2f}%" if value is not None else "N/A"
 
 if snapshot:
     stock = snapshot["stock"]
@@ -81,9 +81,11 @@ if snapshot:
     c2.metric("Last 5 sessions", fmt_pct(stock["observed_5_session_change_pct"]))
     c3.metric("Last 20 sessions", fmt_pct(stock["observed_20_session_change_pct"]))
     c4.metric(
-        "20-session historical volatility (annualized)",
+        "20-session volatility (annualized)",
         fmt_pct(stock["observed_20_session_annualized_volatility_pct"]),
     )
+
+    st.caption("N/A indicates insufficient trading history for the selected calculation.")
 
     st.markdown("#### Observed price change vs SPY")
     st.caption(
