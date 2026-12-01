@@ -179,9 +179,29 @@ Do not tune frozen 2023 test checkpoints using those results.
   the Headline Scenario analyzer and click optional Gemma
   interpretation. Confirm it is called an **unverified scenario**,
   not a documented shift or learned competitor-price effect.
-- [ ] In IPO Valuation Scenarios, test user-defined Bear/Base/Bull
-  assumptions and verify calculations. No model-probability
-  or personalized trading recommendation may be generated.
+- [ ] In Headline Scenarios, type a stock symbol directly into
+  `Enter stock ticker` **without** selecting `Other`. Confirm
+  it overrides the dropdown selection and displays the correct
+  symbol and coverage limitations.
+- [ ] In IPO Valuation Scenarios, enter a real issuer name, click
+  `Fetch recent and historical issuer headlines`, verify both
+  the last 30 days and a selected earlier date range have dated
+  links or an explicit empty-provider notice. Confirm that the
+  local headline-only archive only contributes within its actual
+  installed time window and never invents article bodies.
+- [ ] For an already-listed issuer, enter its actual public symbol
+  and test `Fetch observed post-listing stock data`. Do not
+  mistake post-listing price observations for pre-IPO evidence.
+- [ ] Test user-defined Bear/Base/Bull assumptions with $1B starting
+  equity valuation and $100M starting annual revenue. Inspect
+  the zero-based chart, dollar-million labels and 10× starting
+  valuation/revenue ratio. Repeat with an extremely high initial
+  multiple and confirm the app warns about possible unit mistakes.
+  Verify Gemma receives fetched headlines only after the user
+  explicitly loads them; if no sources are available it must
+  not fabricate IPO news or a personal buy/sell recommendation.
+- [ ] No automated SEC registration-statement extraction has been
+  implemented: verify user-facing SEC EDGAR link and disclosure.
 - [ ] Run all new network-free unit tests and complete Streamlit
   AppTest. Read `CURRENT_MARKET_RESEARCH.md`.
 - [ ] Four 16-GPU price/news learning-rate runs were **submitted**
