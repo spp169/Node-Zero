@@ -151,6 +151,29 @@ When depth jobs complete, collect their actual metrics and
 update the benchmark CSV/website only after verifying completion.
 Do not tune frozen 2023 test checkpoints using those results.
 
+## 4A. New current-market, IPO and LR research gates
+
+- [ ] Install optional `requirements-research.txt` on Mac and
+  inspect Current Market Research with ticker NVDA, AAPL and ANT.
+  Verify source links, retrieval UTC, last observed bar, 5/20
+  session changes and SPY/QQQ comparisons; no network is called
+  on initial page load.
+- [ ] If the Yahoo headline endpoint fails, test the Google News
+  RSS fallback. An empty provider result must be labeled honestly.
+- [ ] Paste an unverified Google TPU/NVIDIA switching event into
+  the Headline Scenario analyzer and click optional Gemma
+  interpretation. Confirm it is called an **unverified scenario**,
+  not a documented shift or learned competitor-price effect.
+- [ ] In IPO Valuation Scenarios, test user-defined Bear/Base/Bull
+  assumptions and verify calculations. No model-probability
+  or personalized trading recommendation may be generated.
+- [ ] Run all new network-free unit tests and complete Streamlit
+  AppTest. Read `CURRENT_MARKET_RESEARCH.md`.
+- [ ] If remaining Iris allocation and presentation time permit,
+  perform the controlled 4-job 16-GPU learning-rate comparison.
+  Do not consume compute merely to raise project-hour totals.
+  Details and commands: `FINAL_GPU_EXPERIMENTS.md`.
+
 ## 5. Team integration and merge
 
 1. Keep `ved/price-rag-16gpu` as the tested feature branch.
