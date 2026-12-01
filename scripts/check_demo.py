@@ -9,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
-    "scripts/nodezero_app.py",
+    "scripts/Node_Zero.py",
     "scripts/pages/1_Financial_Intelligence.py",
     "scripts/pages/2_2026_Market_Research.py",
     "scripts/pages/4_Historical_AI_Assistant.py",
@@ -32,6 +32,8 @@ def metric(app, label):
 def main():
     app = start(PAGES[0])
     assert metric(app, "Simulated account value") == "$8,223.38"
+    assert any("V7 Top-20 Strategy" in x.body for x in app.subheader)
+    print("PASS: launch entrypoint, naming and historical backtest visible")
     capital = [x for x in app.number_input if x.label == "Starting capital ($)"]
     assert len(capital) == 1
     capital[0].set_value(20000.0)
@@ -48,7 +50,8 @@ def main():
     [x for x in financial.button if x.label == "Analyze news"][0].click().run()
     assert not financial.exception
     assert any("ABSTAIN" in str(x.value) for x in financial.info)
-    print("PASS: news scenario returns an abstention")
+    assert any("Headline Scenario Results" in x.body for x in financial.markdown)
+    print("PASS: news scenario uses explicit abstention and correct labels")
 
     ipo = start(PAGES[1])
     inputs = {
