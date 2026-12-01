@@ -147,6 +147,33 @@ They do not perform online RAG or live FinBERT inference.
 The 2026 market snapshot is stored, timestamped data.
 It is not a streaming market feed.
 
+## Current market and IPO scenario research
+
+The optional **Current Market Research** page fetches on-demand
+dated prices, SPY and QQQ benchmarks, and source-linked recent
+headlines through Yahoo Finance/yfinance (with Google News RSS
+fallback when Yahoo headlines are unavailable). It requires an
+internet-connected local Mac and the extra optional dependency:
+
+    python -m pip install -r requirements-research.txt
+
+No remote calls occur until the user clicks Refresh. A timestamp
+and the latest available daily bar are displayed. Yahoo data are
+not live brokerage quotes and news feeds may fail. Local Gemma
+3 1B can synthesize the precise retrieved evidence plus a
+separately labeled hypothetical event, if Ollama is running.
+
+**Financial Intelligence** now includes optional local Gemma
+interpretation of unverified headline scenarios and a transparent
+user-defined bull/base/bear IPO valuation sensitivity analysis.
+These are not trained future-return predictors. See
+[CURRENT_MARKET_RESEARCH.md](CURRENT_MARKET_RESEARCH.md).
+
+A scientifically controlled 16-GPU price/news learning-rate
+ablation has four launchers but **has not been submitted**.
+See [FINAL_GPU_EXPERIMENTS.md](FINAL_GPU_EXPERIMENTS.md) for
+test gates, possible node-hour charges and output files.
+
 ## Original project feedback and release status
 
 See [PROJECT_FEEDBACK_STATUS.md](PROJECT_FEEDBACK_STATUS.md)
