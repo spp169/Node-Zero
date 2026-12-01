@@ -147,6 +147,37 @@ They do not perform online RAG or live FinBERT inference.
 The 2026 market snapshot is stored, timestamped data.
 It is not a streaming market feed.
 
+## Original project feedback and release status
+
+See [PROJECT_FEEDBACK_STATUS.md](PROJECT_FEEDBACK_STATUS.md)
+for an item-by-item audit of real stock predictions, 2023
+portfolio performance, semantic graph limitations, separate
+branch learning rates, IPO research and the new GPU experiments.
+
+The **Financial Intelligence** headline form now offers the stock
+symbols actually present in the frozen V7 research CSV,
+in addition to hand-curated company descriptions. For newer
+tickers or companies outside that research universe, the
+user may enter a ticker manually. This is a **scenario**
+feature, not a V7 forecast for an untrained company. The form
+flags selected-company/headline mismatches and prevents a
+previously submitted result from being displayed after inputs
+change. The IPO scenario also clears stale calculations.
+
+**Depth experiment status (November 30, 2026):**
+All eight supplementary 4- and 16-GPU Slurm depth jobs exited
+successfully (COMPLETED, 0:0). Their full metrics must be
+extracted and checked before any new results are claimed.
+On Perlmutter, run:
+
+    module load pytorch
+    python scripts/summarize_v7_depth_regular4gpu.py
+    python scripts/summarize_v7_depth_full16gpu.py
+
+Review the CSVs in `results/v7_scaling/`, then explicitly
+commit the validated result files. Only completed measured
+runs are displayed as results in the portable dashboard.
+
 ## Two distinct historical portfolio demonstrations
 
 The primary V7 Top-20 research backtest covers **245 held-out
