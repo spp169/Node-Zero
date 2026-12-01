@@ -203,6 +203,18 @@ def fetch_market_research(ticker: str) -> dict:
     except Exception as exc:
         benchmark_error = f"SPY benchmark unavailable: {type(exc).__name__}"
 
+    qqq = None
+    qqq_error = None
+    try:
+        qqq = compute_market_metrics(
+            yf.Ticker("QQQ").history(
+                period="3mo", interval="1d", auto_adjust=True
+            ),
+            "QQQ",
+        )
+    except Exception as exc:
+        qqq_error = f"QQQ tech-sector proxy unavailable: {type(exc).__name__}"
+
     news = []
     news_error = None
     try:
@@ -233,6 +245,8 @@ def fetch_market_research(ticker: str) -> dict:
         "stock": equity,
         "spy": spy,
         "benchmark_error": benchmark_error,
+        "qqq": qqq,
+        "qqq_error": qqq_error,
         "news": news,
         "news_error": news_error,
         "v7_prediction_available": False,
