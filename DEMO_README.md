@@ -170,9 +170,13 @@ These are not trained future-return predictors. See
 [CURRENT_MARKET_RESEARCH.md](CURRENT_MARKET_RESEARCH.md).
 
 A scientifically controlled 16-GPU price/news learning-rate
-ablation has four launchers but **has not been submitted**.
-See [FINAL_GPU_EXPERIMENTS.md](FINAL_GPU_EXPERIMENTS.md) for
-test gates, possible node-hour charges and output files.
+ablation was **submitted November 30** as Slurm jobs
+`62337305`, `62337307`, `62337308`, and `62337319`.
+Initial queue checks showed PENDING, then the two seed-42 jobs
+began producing partial epoch logs. These runs **must not be
+resubmitted**; their results will only be reported after complete
+30-epoch logs pass `scripts/summarize_v7_lr_16gpu.py`.
+See [FINAL_GPU_EXPERIMENTS.md](FINAL_GPU_EXPERIMENTS.md).
 
 ## Original project feedback and release status
 
@@ -191,19 +195,30 @@ flags selected-company/headline mismatches and prevents a
 previously submitted result from being displayed after inputs
 change. The IPO scenario also clears stale calculations.
 
-**Depth experiment status (November 30, 2026):**
-All eight supplementary 4- and 16-GPU Slurm depth jobs exited
-successfully (COMPLETED, 0:0). Their full metrics must be
-extracted and checked before any new results are claimed.
-On Perlmutter, run:
+**Depth experiment results (November 30, 2026):**
+All eight additional depth Slurm jobs exited successfully
+(COMPLETED, 0:0), and the controlled 4-GPU and full 16-GPU
+summarizers were executed against their metrics files.
 
-    module load pytorch
-    python scripts/summarize_v7_depth_regular4gpu.py
-    python scripts/summarize_v7_depth_full16gpu.py
+| Transformer depth | 4-GPU short throughput (seed 42) | 16-GPU full throughput (seed 42 / 123) | 16-GPU best 2022 validation IC (seed 42 / 123) |
+|---|---:|---:|---:|
+| 6 layers | 74.933 dates/s | 274.518 / 274.382 dates/s | 0.04219 / 0.03082 |
+| 12 layers | 38.073 dates/s | Not tested in this full sweep | Not tested |
+| 18 layers | 26.252 dates/s | 104.143 / 104.236 dates/s | 0.04688 / 0.03469 |
 
-Review the CSVs in `results/v7_scaling/`, then explicitly
-commit the validated result files. Only completed measured
-runs are displayed as results in the portable dashboard.
+The 16-GPU full-training summarizer verified **4 of 4**
+completed 30-epoch runs. Peak PyTorch allocated memory was
+3.793 GiB for 6 layers, 7.217 GiB for 12 layers in the
+short 4-GPU study, and 10.645 GiB for 18 layers. All
+IC figures are selected on **2022 validation**, not the
+frozen 2023 test. The two studies have different workloads
+and must not be treated as a matched 4-versus-16 GPU scaling
+experiment.
+
+The generated small depth-summary CSV files are currently on
+Perlmutter and **must still be committed** for the portable
+dashboard to display them. See [FINAL_RELEASE_CHECKLIST.md]
+(FINAL_RELEASE_CHECKLIST.md) for the exact release gate.
 
 ## Two distinct historical portfolio demonstrations
 
