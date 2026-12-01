@@ -12,7 +12,8 @@ ROOT = SCRIPTS.parent
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-from intelligence_engine import COMPANIES, analyze_news, analyze_ipo
+from intelligence_engine import COMPANIES, analyze_news, analyze_ipo, project_ipo_scenarios
+from local_gemma import ask_local_market_research
 from ui_style import apply_theme
 
 
@@ -174,6 +175,42 @@ with news:
             file_name="nodezero_headline_scenario.json",
             mime="application/json",
         )
+        st.markdown("#### Optional Gemma business-impact interpretation")
+        st.caption(
+            "Use this for deeper semantic reasoning about a manually entered "
+            "headline (e.g. switching from NVIDIA GPUs to Google TPUs). "
+            "The headline is still unverified; no current market news "
+            "or price quotes are automatically included on this page."
+        )
+        if st.button("Explain hypothetical headline with local Gemma"):
+            evidence = {
+                "ticker": result["selected_ticker"],
+                "data_source": "User-entered, unverified scenario text",
+                "user_hypothetical_headline": result["headline"],
+                "retrieved_at_utc": result["cutoff"],
+                "news": [],
+                "v7_prediction_available": False,
+                "is_live_tick_feed": False,
+            }
+            try:
+                with st.spinner("Gemma is identifying hypothetical business channels..."):
+                    reply = ask_local_market_research(
+                        "Discuss potential direct and indirect competitive, "
+                        "customer, supplier, and broader AI-infrastructure "
+                        "business implications. Explain what market evidence "
+                        "is missing. Do not make a buy/sell instruction.",
+                        evidence,
+                    )
+                st.markdown("##### Experimental Gemma scenario interpretation")
+                st.write(reply)
+                st.caption(
+                    "This is a qualitative scenario from a locally run LLM, "
+                    "not a fact-checked event or price-impact forecast. "
+                    "See Current Market Research for dated external evidence."
+                )
+            except RuntimeError as exc:
+                st.error(str(exc))
+
 
 with ipo:
     st.subheader("IPO Valuation Scenario")
@@ -233,3 +270,115 @@ with ipo:
             file_name="nodezero_ipo_scenario.json",
             mime="application/json",
         )
+        st.divider()
+        st.markdown("#### Future IPO upside/downside · Hypothetical scenarios")
+        st.caption(
+            "Enter your own growth and valuation assumptions below. "
+            "The calculations do NOT predict the probability of a bull "
+            "or bear outcome, verify an IPO prospectus, model dilution, "
+            "or provide a personal buy/sell recommendation."
+        )
+        values = result["user_inputs"]
+        rev = values["revenue"]
+        equity = values["valuation"]
+        if rev is None or equity is None:
+            st.info(
+                "Provide positive annual revenue and an implied equity "
+                "valuation above to calculate future IPO scenarios."
+            )
+        else:
+            st.caption(
+                "The following starting numbers are **illustrative scenario "
+                "assumptions**, not measured company forecasts. Edit them "
+                "for an actual sensitivity analysis."
+            )
+            horizon = st.selectbox("Projection horizon (years)", [1, 2, 3], index=0)
+            assumptions = {}
+            col_bear, col_base, col_bull = st.columns(3)
+            for name, col, initial_growth, initial_ps in [
+                ("Bear", col_bear, -10.0, 4.0),
+                ("Base", col_base, 20.0, 8.0),
+                ("Bull", col_bull, 50.0, 12.0),
+            ]:
+                with col:
+                    st.markdown(f"**{name} scenario**")
+                    growth = st.number_input(
+                        f"{name} annual revenue growth (%)",
+                        min_value=-99.0, max_value=1000.0,
+                        value=initial_growth, step=5.0,
+                    )
+                    ps = st.number_input(
+                        f"{name} future price-to-sales (×)",
+                        min_value=0.1, max_value=1000.0,
+                        value=initial_ps, step=1.0,
+                    )
+                    assumptions[name] = {"growth": growth, "ps": ps}
+            try:
+                scenarios = project_ipo_scenarios(
+                    annual_revenue=rev,
+                    initial_equity_valuation=equity,
+                    revenue_growth_pct={
+                        name: assumptions[name]["growth"] for name in assumptions
+                    },
+                    future_price_to_sales={
+                        name: assumptions[name]["ps"] for name in assumptions
+                    },
+                    years=horizon,
+                    offer_price=values["offer_price"],
+                )
+                view = pd.DataFrame(scenarios)
+                st.bar_chart(
+                    view.set_index("scenario")[
+                        ["scenario_change_vs_offer_valuation_pct"]
+                    ]
+                )
+                st.dataframe(
+                    view[[
+                        "scenario",
+                        "assumed_annual_revenue_growth_pct",
+                        "assumed_future_price_to_sales",
+                        "scenario_equity_value_usd",
+                        "scenario_change_vs_offer_valuation_pct",
+                    ]].round(2),
+                    hide_index=True, width="stretch",
+                )
+                st.warning(
+                    "A bull case is not evidence to buy, and a bear case "
+                    "is not evidence to sell. The result is entirely "
+                    "determined by the assumptions above. Real-world "
+                    "returns may differ due to dilution, debt, market "
+                    "pricing, listing restrictions and other factors."
+                )
+                if st.button("Explain IPO scenarios using local Gemma"):
+                    evidence = {
+                        "ticker": company.strip(),
+                        "data_source": "User-provided IPO scenario assumptions",
+                        "ipo_assumptions": {
+                            "company": company.strip(),
+                            "industry": industry,
+                            "revenue_usd": rev,
+                            "initial_equity_valuation_usd": equity,
+                            "offer_price_usd": values["offer_price"],
+                            "horizon_years": horizon,
+                        },
+                        "ipo_scenarios": scenarios,
+                        "news": [],
+                        "v7_prediction_available": False,
+                        "is_live_tick_feed": False,
+                    }
+                    try:
+                        with st.spinner("Gemma is explaining assumptions and risks..."):
+                            reply = ask_local_market_research(
+                                "What upside, downside and uncertainties do "
+                                "these purely user-defined IPO valuation "
+                                "scenarios illustrate? Do not predict a "
+                                "buy/sell decision.",
+                                evidence,
+                            )
+                        st.markdown("##### Experimental Gemma IPO explanation")
+                        st.write(reply)
+                    except RuntimeError as exc:
+                        st.error(str(exc))
+            except ValueError as exc:
+                st.error(str(exc))
+
