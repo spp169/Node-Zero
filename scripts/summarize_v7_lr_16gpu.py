@@ -48,7 +48,7 @@ def summarize_run(path: Path, variant: str, seed: int) -> dict:
         "best_epoch_zero_based": int(selected["epoch"]),
         "steady_dates_per_second": examples / seconds,
         "peak_pytorch_allocated_gib": max(float(r["peak_gpu_memory_gb"]) for r in rows),
-        "metrics_file": str(path.relative_to(ROOT)),
+        "metrics_file": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path),
     }
 
 
