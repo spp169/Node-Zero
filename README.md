@@ -1,10 +1,19 @@
-# Node Zero - Distributed Multimodal Financial Forecasting
+# Node Zero — Distributed Historical Financial Research
 
 ---
 
 ## V7 Distributed Training and Portfolio Research
 
-**Updated November 27, 2026 — V7 implemented, multi-seed experiments pending.**
+**Release status, November 30, 2026:** Six V7 Large checkpoints have
+completed training; the 2023 held-out evaluation is frozen and complete.
+Distributed benchmarks and a local Streamlit/Gemma research demonstration
+are available. Additional model-depth comparisons are queued separately.
+
+**See [DEMO_README.md](DEMO_README.md) for the authoritative release
+summary and setup instructions.** Earlier sections below preserve
+the chronological November 27 development record; statements about
+pending experiments or reserved test data describe the status *at that
+point in development*, not the current release.
 
 ### What We Implemented
 
@@ -83,11 +92,11 @@ Key implementation files:
 - `scripts/backtest_v6_portfolio_v2.py`
 - `slurm/v7_*.sbatch`
 
-The 2023 test period remains reserved for final evaluation after the model and portfolio strategy are frozen.
+The 2023 period was reserved at this development stage; the frozen final evaluation was subsequently completed on November 27, as documented below.
 
 ### Multi-Seed Experiments
 
-Five additional large-model 16-GPU jobs were submitted on November 27:
+Five additional large-model 16-GPU jobs were submitted and subsequently completed on November 27:
 
 | Seed | Slurm Job |
 |---|---|
@@ -97,15 +106,13 @@ Five additional large-model 16-GPU jobs were submitted on November 27:
 | 314 | 62114746 |
 | 2718 | 62114747 |
 
-The jobs are submitted sequentially through Slurm dependencies. These experiments will help measure variability across random seeds.
+These jobs completed successfully; the six-seed validation comparison is documented below.
 
-### Next Steps
+### Historical development next steps (subsequently completed)
 
-1. Analyze large-model reproducibility across seeds.
-2. Complete distributed scaling and profiling analysis.
-3. Finalize portfolio evaluation assumptions.
-4. Run the reserved 2023 held-out evaluation.
-5. Integrate the final model and results into the Node Zero demonstration.
+The five items originally planned here have been superseded by the six-seed
+results, 2023 final evaluation, distributed benchmarks and portable demo
+reported below and in [DEMO_README.md](DEMO_README.md).
 
 
 ### V7 Six-Seed Results — November 27, 2026
@@ -137,8 +144,8 @@ The ensemble's maximum drawdown was -20.58%, and its reported
 zero-risk-free-rate Sharpe ratio was -0.391.
 
 These are exploratory 2022 validation results. Both checkpoint selection
-and ensemble development used validation information. The 2023 held-out
-test has not yet been used to evaluate the final strategy.
+and ensemble development used validation information. This statement described the validation stage on November 27. The frozen 2023
+held-out test was subsequently completed once, as documented below.
 
 Reproducibility:
 - scripts/build_v7_rank_ensemble.py
