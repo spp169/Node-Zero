@@ -17,6 +17,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 from local_gemma import ask_local_gemma
+from ui_style import apply_theme
 
 ROOT = Path(__file__).resolve().parents[2]
 RANKS = ROOT / "demo_data/v7_frozen_2023/ensemble_rank.csv"
@@ -28,8 +29,9 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("AI Research Assistant")
-st.caption("Historical intelligence · Frozen V7 · Point-in-time evidence")
+apply_theme()
+st.title("Historical AI Research Assistant")
+st.caption("Frozen 2023 V7 rankings · Historical headlines · Optional local Gemma")
 
 st.info(
     "The historical V7 model supplies real frozen ranking evidence. "
@@ -232,7 +234,7 @@ if st.button("Analyze historical evidence", type="primary"):
         "of profit, or whether to buy, sell, or hold."
     )
 
-    st.markdown("#### Historical headline evidence (prior 10 days)")
+    st.markdown("#### Historical headlines · Previous 10 days")
     st.caption(
         "These are source-reported HEADLINES, not verified full articles. "
         "We conservatively exclude same-day headlines to limit look-ahead bias. "
@@ -279,14 +281,13 @@ if st.button("Analyze historical evidence", type="primary"):
     )
 
     st.info(
-        "ABSTAIN — The historical ranking alone cannot justify "
-        "a personalized buy, hold, or sell instruction. "
-        "This page does not use subsequent outcomes "
-        "to explain the historical decision."
+        "INSUFFICIENT EVIDENCE FOR A TRADE DECISION — The historical "
+        "ranking alone cannot justify a personalized buy, hold or sell "
+        "recommendation. This demonstration does not use future outcomes."
     )
 
     if use_gemma:
-        st.markdown("#### Locally generated Gemma explanation")
+        st.markdown("#### Experimental Gemma Research Summary")
         try:
             with st.spinner("Generating from the selected frozen evidence..."):
                 reply = ask_local_gemma(
@@ -337,52 +338,3 @@ if st.button("Analyze historical evidence", type="primary"):
             hide_index=True,
             width="stretch",
         )
-
-
-# NODEZERO_CONTRAST_FIX_V1
-st.markdown("""
-<style>
-/* Light, readable cards for financial and GPU metrics. */
-.stApp div[data-testid="stMetric"] {
-    background: #F4F7FB !important;
-    border: 1px solid #DCE5F0 !important;
-    border-radius: 14px !important;
-    padding: 18px !important;
-    box-shadow: 0 2px 5px rgba(20, 40, 70, 0.04);
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #132B46 !important;
-    opacity: 1 !important;
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-
-# NODEZERO_READABLE_METRICS
-st.markdown("""
-<style>
-div[data-testid="stMetric"] {
-    background: #F1F5FA !important;
-    border: 1px solid #D8E2EE !important;
-    border-radius: 12px !important;
-    padding: 18px !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #152B46 !important;
-    opacity: 1 !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
