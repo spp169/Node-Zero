@@ -61,6 +61,7 @@ def fmt_pct(value):
 if snapshot:
     stock = snapshot["stock"]
     spy = snapshot.get("spy")
+    qqq = snapshot.get("qqq")
 
     st.divider()
     st.subheader(f"{snapshot['ticker']} · Observed market performance")
@@ -97,8 +98,13 @@ if snapshot:
             columns={"adjusted_close": "SPY"}
         )
         chart = chart_stock.merge(chart_spy, on="date", how="inner")
+        if qqq and snapshot["ticker"] not in {"SPY", "QQQ"}:
+            chart_qqq = pd.DataFrame(qqq["chart"]).rename(
+                columns={"adjusted_close": "QQQ"}
+            )
+            chart = chart.merge(chart_qqq, on="date", how="inner")
         if len(chart) > 1:
-            for key in [snapshot["ticker"], "SPY"]:
+            for key in [key for key in chart.columns if key != "date"]:
                 chart[key] = 100.0 * chart[key] / chart[key].iloc[0]
             st.line_chart(chart.set_index("date"))
         else:
@@ -111,10 +117,17 @@ if snapshot:
         spy_20 = spy["observed_20_session_change_pct"]
         difference = stock_20 - spy_20 if stock_20 is not None and spy_20 is not None else None
         d2.metric("Relative 20-session performance vs SPY", fmt_pct(difference))
+        if qqq:
+            st.metric(
+                "QQQ · 20-session tech/Nasdaq-100 proxy",
+                fmt_pct(qqq["observed_20_session_change_pct"]),
+            )
+        elif snapshot.get("qqq_error"):
+            st.caption(snapshot["qqq_error"])
     else:
         st.info(snapshot.get("benchmark_error") or "SPY data unavailable.")
 
-    st.markdown("#### Recent dated headlines")
+    st.markdown("#### Recent dated company headlines")
     news = snapshot.get("news", [])
     if news:
         for index, article in enumerate(news, 1):
