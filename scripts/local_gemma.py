@@ -168,12 +168,12 @@ def build_market_research_messages(question: str, evidence: dict) -> list[dict]:
         raise ValueError("Market evidence must be a dictionary.")
     keep_keys = (
         "ticker", "retrieved_at_utc", "data_source", "price_type",
-        "stock", "spy", "benchmark_error", "news", "news_error",
+        "stock", "spy", "qqq", "qqq_error", "benchmark_error", "news", "news_error",
         "v7_prediction_available", "is_live_tick_feed",
         "ipo_assumptions", "ipo_scenarios", "user_hypothetical_headline",
     )
     limited = {key: evidence[key] for key in keep_keys if key in evidence}
-    for symbol in ("stock", "spy"):
+    for symbol in ("stock", "spy", "qqq"):
         if isinstance(limited.get(symbol), dict):
             limited[symbol] = {
                 key: val for key, val in limited[symbol].items()
