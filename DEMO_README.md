@@ -163,10 +163,19 @@ not live brokerage quotes and news feeds may fail. Local Gemma
 3 1B can synthesize the precise retrieved evidence plus a
 separately labeled hypothetical event, if Ollama is running.
 
-**Financial Intelligence** now includes optional local Gemma
-interpretation of unverified headline scenarios and a transparent
-user-defined bull/base/bear IPO valuation sensitivity analysis.
-These are not trained future-return predictors. See
+**Financial Intelligence** now includes a directly editable
+stock ticker (no `Other` selection required), optional local
+Gemma interpretation of unverified headline scenarios, and an
+editable bull/base/bear IPO valuation sensitivity analysis.
+
+The IPO page also supports user-triggered **recent and historical
+issuer headline retrieval**, optional 2010–2023 local source-linked
+headline search, and optional observed **post-listing** price
+retrieval for companies that have publicly traded shares.
+Retrieved headlines and prices, when available, can ground the
+optional Gemma IPO explanation. The valuation scenario remains
+mathematical sensitivity analysis, **not** a trained future
+IPO-return predictor. See
 [CURRENT_MARKET_RESEARCH.md](CURRENT_MARKET_RESEARCH.md).
 
 A scientifically controlled 16-GPU price/news learning-rate
