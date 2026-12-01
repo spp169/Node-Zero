@@ -1,7 +1,13 @@
-"""Professional Streamlit entrypoint: run scripts/Node_Zero.py.
+"""Friendly Streamlit entrypoint for the Node Zero research dashboard.
 
-The full application remains in nodezero_app.py to preserve existing
-test and experiment imports. Streamlit names the sidebar home page
-from this entrypoint, so users see "Node Zero" rather than "nodezero app".
+Run `python -m streamlit run scripts/Node_Zero.py`.
+Reexecute the underlying dashboard on every Streamlit rerun; a simple Python
+import would cache the module and break widget interactions.
 """
-import nodezero_app  # noqa: F401
+from pathlib import Path
+import runpy
+
+runpy.run_path(
+    str(Path(__file__).with_name("nodezero_app.py")),
+    run_name="__main__",
+)
