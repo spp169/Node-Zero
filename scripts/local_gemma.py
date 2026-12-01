@@ -149,6 +149,7 @@ CURRENT_RESEARCH_SYSTEM = (
     "Do not turn past momentum into a calibrated forecast. "
     "A shift in supplier demand may benefit one business and hurt "
     "another, but infer neither direction without measured evidence. "
+     "Any user_hypothetical_headline is an UNVERIFIED hypothetical, never a real news event. "
     "When relevant, identify bullish, bearish, and uncertain possible "
     "channels, distinguish each from verified observations, and cite "
     "only supplied headlines as [N1], [N2] etc. "
@@ -169,7 +170,7 @@ def build_market_research_messages(question: str, evidence: dict) -> list[dict]:
         "ticker", "retrieved_at_utc", "data_source", "price_type",
         "stock", "spy", "benchmark_error", "news", "news_error",
         "v7_prediction_available", "is_live_tick_feed",
-        "ipo_assumptions", "ipo_scenarios",
+        "ipo_assumptions", "ipo_scenarios", "user_hypothetical_headline",
     )
     limited = {key: evidence[key] for key in keep_keys if key in evidence}
     for symbol in ("stock", "spy"):
