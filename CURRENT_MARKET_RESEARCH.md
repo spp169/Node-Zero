@@ -64,6 +64,45 @@ page.
 
 **IPO Valuation Scenarios:** Enter a company name, price, annual
 revenue, equity valuation and growth information if actually known.
+
+**New issuer-evidence workflow (December 1):** Under the IPO tab,
+`Fetch recent and historical issuer headlines` makes two explicit
+Google News RSS searches: the most recent 30 days and an editable
+older date range. These searches use the **company's name**, not its
+stock symbol, and show publisher-reported publication dates and
+links. When a local `demo_data/research_documents.jsonl` export is
+installed, the app also searches matching issuer names in its
+2010–2023 headline-only archive within the selected range. That
+archive is limited to the original 125-stock corpus and does not
+guarantee coverage for new IPO issuers. Google News RSS is not a
+comprehensive historical source and may return no older records.
+No article body is retrieved or independently verified.
+
+For a **listed** issuer, enter its actual public symbol in
+`Public stock ticker, only if already listed` and use
+`Fetch observed post-listing stock data`. The application shows
+observed adjusted closes, short returns and the latest trading
+date; those data were not available to hypothetical pre-IPO
+investors. For an **unlisted future IPO**, leave the ticker blank.
+The IPO form also links to the SEC EDGAR search so users can
+independently check registration statements and share counts.
+
+When you press `Explain IPO scenarios using local Gemma`, the
+application supplies the existing valuation assumptions, fetched
+issuer headlines, and (if requested) post-listing market data.
+If you have not fetched news, the model receives no news evidence.
+Gemma's text remains an **unverified synthesis**, not an audited
+filing interpretation, future-return distribution, or a buy/sell
+recommendation. The displayed mathematical scenario table is
+authoritative over any figures the language model misstates.
+
+**Usability corrections:** The Headline Scenario `Enter stock ticker`
+field is now always editable and overrides the dropdown when it
+contains text. The IPO chart uses a real zero baseline, formats
+equity valuations in $ millions, and warns when an enormous
+starting price-to-sales multiple (e.g., from confusing millions
+with billions) mechanically makes all three outcomes negative.
+
 The module computes P/S and offers adjustable **Bear, Base, Bull**
 future assumptions. These are user-controlled sensitivities using:
 
