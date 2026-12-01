@@ -65,7 +65,7 @@ def identify_named_companies(headline: str) -> list[str]:
     found = set()
     for ticker, aliases in ALIASES.items():
         for name in aliases:
-            if re.search(r"(?<!\\w)" + re.escape(name) + r"(?!\\w)", headline, re.I):
+            if re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", headline, re.I):
                 found.add(ticker)
                 break
     return sorted(found)
@@ -76,7 +76,7 @@ def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast
     primary_ticker = primary_ticker.upper().strip()
     if len(headline) < 12:
         raise ValueError("Provide a substantive headline, not just a ticker.")
-    if not re.fullmatch(r"[A-Z][A-Z0-9.\\-]{0,9}", primary_ticker):
+    if not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,9}", primary_ticker):
         raise ValueError("Enter a valid stock ticker (1–10 characters).")
     published = date.fromisoformat(published_at)
     asof = date.fromisoformat(cutoff) if cutoff else date.today()
