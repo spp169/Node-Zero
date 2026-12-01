@@ -4,10 +4,10 @@ Not a trained market-impact predictor; no external news feeds or broker calls.
 All industry and relationship claims are hypotheses for review, not learned edges.
 """
 from __future__ import annotations
-from dataclasses import dataclass
 from datetime import date
 from typing import Optional
 import math
+import re
 
 COMPANIES = {
     "NVDA": ("NVIDIA", "Semiconductors / AI infrastructure"),
@@ -29,9 +29,9 @@ COMPANIES = {
 RELATIONS = {
     "NVDA": {"AMD": "competing chip supplier", "INTC": "competing chip supplier", "MSFT": "potential AI infrastructure customer", "AMZN": "potential AI infrastructure customer", "GOOGL": "potential AI infrastructure customer"},
     "AMD": {"NVDA": "competing chip supplier", "INTC": "competing chip supplier", "MSFT": "potential AI infrastructure customer"},
-    "MSFT": {"GOOGL": "cloud/AI competitor", "AMZN": "cloud competitor", "NVDA": "possible chip supplier"},
+    "MSFT": {"GOOGL": "cloud/AI competitor", "AMZN": "cloud competitor", "NVDA": "possible chip supplier", "AAPL": "possible device/software ecosystem competitor"},
     "GOOGL": {"MSFT": "cloud/AI competitor", "AMZN": "cloud competitor"},
-    "AAPL": {"GOOGL": "consumer platform competitor"},
+    "AAPL": {"GOOGL": "consumer platform competitor", "MSFT": "possible device/software ecosystem competitor"},
     "TSLA": {},
     "XOM": {"CVX": "energy-sector peer"},
     "CVX": {"XOM": "energy-sector peer"},
@@ -40,13 +40,44 @@ POSITIVE = ("beat", "beats", "record profit", "growth", "strong demand", "upgrad
 NEGATIVE = ("miss", "misses", "lawsuit", "recall", "downgrade", "cuts guidance", "decline", "weak demand", "layoffs", "investigation", "loss", "ban", "shortage")
 
 
+# These aliases are used ONLY to flag mismatched headline selections;
+# company identification is not an entity-recognition model.
+ALIASES = {
+    "NVDA": ("nvidia", "nvda"),
+    "AAPL": ("apple", "aapl"),
+    "MSFT": ("microsoft", "msft"),
+    "AMD": ("amd", "advanced micro devices"),
+    "INTC": ("intel", "intc"),
+    "GOOGL": ("alphabet", "google", "googl"),
+    "AMZN": ("amazon", "amzn"),
+    "TSLA": ("tesla", "tsla"),
+    "WMT": ("walmart", "wmt"),
+    "COST": ("costco", "cost"),
+    "JPM": ("jpmorgan", "jp morgan", "jpm"),
+    "BAC": ("bank of america", "bac"),
+    "XOM": ("exxonmobil", "exxon", "xom"),
+    "CVX": ("chevron", "cvx"),
+}
+
+
+def identify_named_companies(headline: str) -> list[str]:
+    """Detect a small, transparent dictionary of explicit company names."""
+    found = set()
+    for ticker, aliases in ALIASES.items():
+        for name in aliases:
+            if re.search(r"(?<!\\w)" + re.escape(name) + r"(?!\\w)", headline, re.I):
+                found.add(ticker)
+                break
+    return sorted(found)
+
+
 def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast_return: Optional[float] = None, cutoff: Optional[str] = None) -> dict:
     headline = headline.strip()
     primary_ticker = primary_ticker.upper().strip()
     if len(headline) < 12:
         raise ValueError("Provide a substantive headline, not just a ticker.")
-    if primary_ticker not in COMPANIES:
-        raise ValueError("Ticker not covered by this demo relationship map.")
+    if not re.fullmatch(r"[A-Z][A-Z0-9.\\-]{0,9}", primary_ticker):
+        raise ValueError("Enter a valid stock ticker (1–10 characters).")
     published = date.fromisoformat(published_at)
     asof = date.fromisoformat(cutoff) if cutoff else date.today()
     if published > asof:
@@ -78,15 +109,33 @@ def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast
             signal = "HYPOTHETICAL NEGATIVE-RETURN ASSUMPTION — NOT A MODEL SIGNAL"
         else:
             signal = "HYPOTHETICAL NEAR-ZERO-RETURN ASSUMPTION — NOT A MODEL SIGNAL"
-    affected = [{"ticker": primary_ticker, "company": COMPANIES[primary_ticker][0],
-                 "industry": COMPANIES[primary_ticker][1], "channel": "Directly named company",
-                 "possible_effect": "Potentially favorable" if polarity > 0 else "Potentially adverse" if polarity < 0 else "Uncertain"}]
+    company, industry = COMPANIES.get(
+        primary_ticker, (primary_ticker, "Unclassified / manually entered ticker")
+    )
+    named_companies = identify_named_companies(headline)
+    is_named = primary_ticker in named_companies
+    affected = [{
+        "ticker": primary_ticker,
+        "company": company,
+        "industry": industry,
+        "channel": "Named in headline" if is_named else "User-selected ticker; direct connection not confirmed",
+        "possible_effect": (
+            "Possible positive context, not a price prediction"
+            if polarity > 0 and is_named else
+            "Possible negative context, not a price prediction"
+            if polarity < 0 and is_named else
+            "Uncertain / no verified impact"
+        ),
+    }]
     for ticker, relation in RELATIONS.get(primary_ticker, {}).items():
         affected.append({"ticker": ticker, "company": COMPANIES[ticker][0],
                          "industry": COMPANIES[ticker][1], "channel": relation,
                          "possible_effect": "Mixed/uncertain — competing and industry-wide effects may offset"})
     return {"headline": headline, "published_at": published_at, "cutoff": str(asof),
-            "company": COMPANIES[primary_ticker][0], "industry": COMPANIES[primary_ticker][1],
+            "selected_ticker": primary_ticker,
+            "recognized_companies_in_headline": named_companies,
+            "selected_ticker_named_in_headline": is_named,
+            "company": company, "industry": industry,
             "text_sentiment": sentiment, "matched_positive_terms": positive,
             "matched_negative_terms": negative, "affected": affected, "paper_signal": signal,
             "reason": ("This is a keyword and hand-curated relationship *scenario*, not measured return impact. "
