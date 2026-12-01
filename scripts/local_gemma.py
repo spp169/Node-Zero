@@ -197,6 +197,7 @@ def build_market_research_messages(question: str, evidence: dict) -> list[dict]:
             "publisher": str(item.get("publisher", ""))[:80],
             "published_at_utc": str(item.get("published_at_utc", "")),
             "source_reported_day": str(item.get("source_reported_day", "")),
+            "conservative_available_at_utc": str(item.get("available_at_utc", "")),
             "evidence_type": str(item.get("evidence_type", "headline_only")),
             "source_url": str(item.get("url", "")),
         }
