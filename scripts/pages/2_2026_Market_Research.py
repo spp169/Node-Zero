@@ -1,18 +1,25 @@
 """Dated current-market and IPO research, separate from V7 forecasts."""
 
 import json
+import sys
 from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+SCRIPTS = Path(__file__).resolve().parents[1]
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+from ui_style import apply_theme
+
 ROOT = Path(__file__).resolve().parents[2]
 
-st.title("2026 Market & IPO Research")
+apply_theme()
+st.title("2026 Market Snapshot & IPO Research")
 
 st.info(
-    "Current-market research is separate from the frozen V7 "
-    "historical forecasting model. These companies have not "
-    "been validated for V7 predictions."
+    "Dated 2026 market research, separate from the frozen "
+    "V7 historical model. No live price feed or V7 "
+    "forecast is available for newly listed stocks."
 )
 
 companies = pd.DataFrame([
@@ -32,7 +39,7 @@ companies = pd.DataFrame([
     },
 ])
 
-st.subheader("Recent public listings")
+st.subheader("Documented 2026 IPO Listings")
 st.dataframe(companies, hide_index=True, width="stretch")
 
 st.caption(
@@ -48,12 +55,12 @@ st.markdown(
 )
 
 st.markdown(
-    "[SpaceX SEC filing]"
+    "[SpaceX June 2026 SEC quarterly filing]"
     "(https://www.sec.gov/Archives/edgar/data/1181412/"
     "000162828026052535/spcx-20260630.htm)"
 )
 
-st.markdown("#### Saved market snapshot")
+st.markdown("#### Saved market snapshot · Not a live quote")
 
 snapshot = ROOT / "demo_data/market_snapshot_2026.json"
 
@@ -91,52 +98,3 @@ st.write(
     "supplied financial assumptions and rule-based analysis. "
     "They are not model-generated return forecasts."
 )
-
-
-# NODEZERO_CONTRAST_FIX_V1
-st.markdown("""
-<style>
-/* Light, readable cards for financial and GPU metrics. */
-.stApp div[data-testid="stMetric"] {
-    background: #F4F7FB !important;
-    border: 1px solid #DCE5F0 !important;
-    border-radius: 14px !important;
-    padding: 18px !important;
-    box-shadow: 0 2px 5px rgba(20, 40, 70, 0.04);
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #132B46 !important;
-    opacity: 1 !important;
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-
-# NODEZERO_READABLE_METRICS
-st.markdown("""
-<style>
-div[data-testid="stMetric"] {
-    background: #F1F5FA !important;
-    border: 1px solid #D8E2EE !important;
-    border-radius: 12px !important;
-    padding: 18px !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #152B46 !important;
-    opacity: 1 !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
