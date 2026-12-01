@@ -10,7 +10,10 @@ Distributed benchmarks and a local Streamlit/Gemma research demonstration
 are available. Additional model-depth comparisons are queued separately.
 
 **See [DEMO_README.md](DEMO_README.md) for the authoritative release
-summary and setup instructions.** Earlier sections below preserve
+summary and setup instructions.**
+
+**Original feedback audit:** [PROJECT_FEEDBACK_STATUS.md](PROJECT_FEEDBACK_STATUS.md).
+**Final release gates:** [FINAL_RELEASE_CHECKLIST.md](FINAL_RELEASE_CHECKLIST.md). Earlier sections below preserve
 the chronological November 27 development record; statements about
 pending experiments or reserved test data describe the status *at that
 point in development*, not the current release.
