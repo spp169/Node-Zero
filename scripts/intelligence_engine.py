@@ -63,19 +63,21 @@ def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast
     else:
         sentiment = "Mixed/unknown wording"
         polarity = 0
-    # Date check is strict; never present current paper signals from a historical snapshot.
-    signal = "ABSTAIN — NO VALIDATED MODEL SIGNAL"
+    # User-entered numbers are never a validated model forecast.
+    # Date checks prevent a historical scenario from sounding like a
+    # current signal, even if the user provides a numerical assumption.
+    signal = "INSUFFICIENT EVIDENCE — NO VALIDATED FORECAST"
     if forecast_return is not None:
         if not math.isfinite(forecast_return):
-            raise ValueError("Forecast return must be finite.")
+            raise ValueError("Return assumption must be finite.")
         if asof != published or asof != date.today():
-            signal = "HISTORICAL / SCENARIO ONLY — NOT A CURRENT SIGNAL"
+            signal = "HISTORICAL SCENARIO ONLY — NOT A CURRENT TRADE SIGNAL"
         elif forecast_return > 0.01:
-            signal = "PAPER BUY CANDIDATE (forecast threshold only)"
+            signal = "HYPOTHETICAL POSITIVE-RETURN ASSUMPTION — NOT A MODEL SIGNAL"
         elif forecast_return < -0.01:
-            signal = "PAPER SELL / REDUCE CANDIDATE (forecast threshold only)"
+            signal = "HYPOTHETICAL NEGATIVE-RETURN ASSUMPTION — NOT A MODEL SIGNAL"
         else:
-            signal = "PAPER HOLD / CASH (forecast threshold only)"
+            signal = "HYPOTHETICAL NEAR-ZERO-RETURN ASSUMPTION — NOT A MODEL SIGNAL"
     affected = [{"ticker": primary_ticker, "company": COMPANIES[primary_ticker][0],
                  "industry": COMPANIES[primary_ticker][1], "channel": "Directly named company",
                  "possible_effect": "Potentially favorable" if polarity > 0 else "Potentially adverse" if polarity < 0 else "Uncertain"}]
@@ -89,7 +91,8 @@ def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast
             "matched_negative_terms": negative, "affected": affected, "paper_signal": signal,
             "reason": ("This is a keyword and hand-curated relationship *scenario*, not measured return impact. "
                        "A company relationship suggests an exposure channel, not a signed stock-price effect. "
-                       "Only a separately validated numerical price forecast may support a paper-trading signal."),
+                       "The optional return assumption is provided by the user; Node Zero does not verify it, "
+                       "and no buy/sell signal is inferred from these inputs."),
             "evidence": "User-supplied headline and date only; no source has been independently verified."}
 
 
