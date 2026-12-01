@@ -157,6 +157,16 @@ CURRENT_RESEARCH_SYSTEM = (
     "explain what additional evidence would be needed. "
     "If presented IPO scenarios, state clearly that assumed growth "
     "and valuation multiples are inputs, not model predictions. "
+    "An IPO offer price is in DOLLARS PER SHARE, never millions of "
+    "dollars unless explicitly stated. Do not convert per-share prices "
+    "into corporate valuations. Do not recompute IPO scenario values; "
+    "only quote the exact supplied initial and scenario numbers. "
+    "If prices or headlines are after an IPO, label them retrospective, "
+    "not evidence that was available before listing. "
+    "Treat source-reported publication dates as unaudited. "
+    "Do not merely list citation tokens; explain a relevant supplied "
+    "headline and cite it once, and avoid duplicated sentences. "
+    "If evidence is missing, state that rather than fabricating a story. "
     "Format as: 'Observed evidence', 'Potential positive case', "
     "'Potential negative case', 'Missing evidence'. Under 250 words."
 )
@@ -186,6 +196,8 @@ def build_market_research_messages(question: str, evidence: dict) -> list[dict]:
             "title": str(item.get("title", ""))[:320],
             "publisher": str(item.get("publisher", ""))[:80],
             "published_at_utc": str(item.get("published_at_utc", "")),
+            "source_reported_day": str(item.get("source_reported_day", "")),
+            "evidence_type": str(item.get("evidence_type", "headline_only")),
             "source_url": str(item.get("url", "")),
         }
         for index, item in enumerate(news[:8], 1)
