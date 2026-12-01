@@ -1,0 +1,3 @@
+# Optional internet-connected current market research (Mac only)
+# Install alongside requirements-demo.txt. The frozen V7 historical demo does not need this.
+yfinance>=0.2.66,<2
