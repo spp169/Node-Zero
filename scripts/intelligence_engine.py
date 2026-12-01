@@ -66,7 +66,7 @@ def analyze_news(headline: str, primary_ticker: str, published_at: str, forecast
     # User-entered numbers are never a validated model forecast.
     # Date checks prevent a historical scenario from sounding like a
     # current signal, even if the user provides a numerical assumption.
-    signal = "INSUFFICIENT EVIDENCE — NO VALIDATED FORECAST"
+    signal = "ABSTAIN — NO VALIDATED FORECAST"
     if forecast_return is not None:
         if not math.isfinite(forecast_return):
             raise ValueError("Return assumption must be finite.")
