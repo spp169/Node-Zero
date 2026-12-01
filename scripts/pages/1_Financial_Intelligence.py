@@ -247,6 +247,15 @@ with ipo:
     revenue_str = st.text_input("Annual revenue ($), optional")
     val_str = st.text_input("Implied equity valuation ($), optional")
     growth_str = st.text_input("Revenue growth (%), optional")
+    st.caption(
+        "For a real issuer, confirm the registration statement, share count "
+        "and financial figures in original SEC filings; the scenario inputs "
+        "here are not automatically extracted or verified."
+    )
+    st.link_button(
+        "Search official SEC EDGAR filings",
+        "https://www.sec.gov/edgar/search/",
+    )
     st.markdown("#### Company history and recently published news")
     st.caption(
         "Search source-linked headlines about the named issuer, including "
