@@ -18,8 +18,14 @@ class NodeZeroV7(NodeZeroV2):
         B, S, T, Fdim = market.shape
         if T > self.price_positions.shape[2]:
             raise ValueError('History longer than configured max_history')
-        if relation.shape != (S, S, 3):
-            raise ValueError('Expected [S,S,3] relation tensor')
+        if relation.ndim == 3:
+            if relation.shape != (S, S, 3):
+                raise ValueError('Expected [S,S,3] relation tensor')
+        elif relation.ndim == 4:
+            if relation.shape != (B, S, S, 3):
+                raise ValueError('Expected [B,S,S,3] relation tensor')
+        else:
+            raise ValueError('Expected 3D or 4D relation tensor')
         if news.shape[:2] != (B, S) or news.shape[-1] != self.news_projection[0].in_features:
             raise ValueError('Unexpected news shape')
         if news_mask.shape != news.shape[:3]:
@@ -39,11 +45,15 @@ class NodeZeroV7(NodeZeroV2):
         fused = p + news_present.to(p.dtype) * torch.sigmoid(self.news_gate(combined)) * self.fusion(combined)
 
         edge = self.relation_score(relation).squeeze(-1)
-        edge = edge - torch.diag_embed(torch.diagonal(edge))
+        edge = edge - torch.diag_embed(
+            torch.diagonal(edge, dim1=-2, dim2=-1)
+        )
+        if edge.ndim == 2:
+            edge = edge.unsqueeze(0).expand(B, -1, -1)
         if asset_mask is None:
             asset_mask = torch.ones((B, S), device=market.device, dtype=torch.bool)
         valid = asset_mask.bool()
-        adj = edge.unsqueeze(0).expand(B, -1, -1) * valid.unsqueeze(1) * valid.unsqueeze(2)
+        adj = edge * valid.unsqueeze(1) * valid.unsqueeze(2)
         adj = adj / adj.abs().sum(-1, keepdim=True).clamp_min(1.0)
         neighbours = torch.bmm(adj, fused)
         gate = torch.sigmoid(self.graph_gate(torch.cat((fused, neighbours), -1)))
