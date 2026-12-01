@@ -7,6 +7,10 @@ This does not connect to a broker or place orders.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote_plus
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
 import math
 import re
 
@@ -108,6 +112,57 @@ def normalize_news(news: list, retrieved_at: datetime) -> list[dict]:
     return sorted(observed, key=lambda x: x["published_at_utc"], reverse=True)[:12]
 
 
+def parse_google_news_rss(xml: bytes, retrieved_at: datetime) -> list[dict]:
+    """Parse source-reported RSS timestamps and aggregation URLs; no article text."""
+    if len(xml) > 1_000_000:
+        raise ValueError("RSS feed exceeds the permitted size.")
+    root = ET.fromstring(xml)
+    entries = []
+    for item in root.findall("./channel/item"):
+        title = (item.findtext("title") or "").strip()
+        url = (item.findtext("link") or "").strip()
+        pub = (item.findtext("pubDate") or "").strip()
+        publisher_node = item.find("source")
+        publisher = (
+            publisher_node.text.strip() if
+            publisher_node is not None and publisher_node.text else
+            "Unknown news publisher"
+        )
+        if not title or not url.startswith("https://") or not pub:
+            continue
+        try:
+            stamp = parsedate_to_datetime(pub).astimezone(timezone.utc)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if stamp > retrieved_at or (retrieved_at - stamp).days > 30:
+            continue
+        entries.append({
+            "title": title[:350],
+            "publisher": f"{publisher} (via Google News RSS)",
+            "published_at_utc": stamp.isoformat(),
+            "url": url,
+            "evidence_type": "headline_only_aggregator_link",
+        })
+    unique = {article["url"]: article for article in entries}
+    return sorted(
+        unique.values(), key=lambda x: x["published_at_utc"], reverse=True
+    )[:12]
+
+
+def fetch_google_news_rss(ticker: str, retrieved_at: datetime) -> list[dict]:
+    """Best-effort fallback when Yahoo's news endpoint is unavailable."""
+    symbol = validate_ticker(ticker)
+    query = quote_plus(f"{symbol} stock market")
+    url = (
+        f"https://news.google.com/rss/search?q={query}"
+        "&hl=en-US&gl=US&ceid=US:en"
+    )
+    request = Request(url, headers={"User-Agent": "NodeZeroResearchDemo/1.0"})
+    with urlopen(request, timeout=10) as result:
+        xml = result.read(1_000_001)
+    return parse_google_news_rss(xml, retrieved_at)
+
+
 def fetch_market_research(ticker: str) -> dict:
     """Fetch today's observable market context on demand via yfinance.
 
@@ -155,10 +210,20 @@ def fetch_market_research(ticker: str) -> dict:
         if not news:
             news_error = "No recent, timestamped linked Yahoo headlines returned."
     except Exception as exc:
-        news_error = (
-            f"News provider unavailable: {type(exc).__name__}. "
-            "No news evidence can be claimed."
-        )
+        news_error = f"Yahoo headline feed unavailable: {type(exc).__name__}."
+
+    if not news:
+        try:
+            news = fetch_google_news_rss(symbol, fetched)
+            if news:
+                news_error = None
+            else:
+                news_error = "Neither Yahoo nor Google News RSS returned dated linked headlines."
+        except Exception as exc:
+            news_error = (
+                (news_error or "Yahoo returned no valid dated headlines.")
+                + f" Google News RSS fallback unavailable: {type(exc).__name__}."
+            )
 
     return {
         "ticker": symbol,
