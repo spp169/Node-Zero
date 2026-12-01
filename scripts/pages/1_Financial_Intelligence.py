@@ -152,8 +152,12 @@ with news:
 
         a, b, c = st.columns(3)
         a.metric("Selected company", result["company"])
-        b.metric("Industry classification", result["industry"])
-        c.metric("Headline wording", result["text_sentiment"])
+        with b:
+            st.markdown("**Industry classification**")
+            st.write(result["industry"])
+        with c:
+            st.markdown("**Headline wording assessment**")
+            st.write(result["text_sentiment"])
         st.write(
             "**Detected wording:**",
             ", ".join(
