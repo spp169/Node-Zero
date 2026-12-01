@@ -2,6 +2,30 @@
 
 ---
 
+## December 1, 2026 — Final training and handoff update
+
+**Current verified state:** The 4-GPU utilization profiler (job `62340204`)
+and 16-GPU profiling run (job `62340282`) both completed.
+The four original 30-epoch learning-rate runs (seeds 42 and 123)
+also completed. Eight *additional* 16-GPU training jobs
+(`62340567`–`62340575`, excluding unused job ID `62340572`)
+were **submitted and pending** at the last observed queue check.
+No new validation IC or GPU-utilization measurement is claimed yet.
+
+**[FINAL_HANDOFF_2026_12_01.md](FINAL_HANDOFF_2026_12_01.md)** is the
+step-by-step handoff: verified job IDs, collection commands, paired
+30-/90-epoch study design, curated Git publishing, teammate GPU
+coordination, and final-project evidence checks. Run
+`python scripts/summarize_v7_final_20261201.py` on Perlmutter **only
+after obtaining this documentation branch and after jobs finish**;
+it validates the twelve selected logs and creates small result CSVs.
+The older `scripts/summarize_v7_lr_16gpu.py` covers the original
+four jobs only.
+
+The frozen 2023 held-out Top-20 result is unchanged (**−17.77%**,
+versus SPY **+25.35%**). All new learning-rate comparisons use 2022
+validation; do not revisit 2023 to select a new model.
+
 ## V7 Distributed Training and Portfolio Research
 
 **Release status, November 30, 2026:** Six V7 Large checkpoints have
