@@ -559,14 +559,21 @@ with ipo:
                 if st.button("Explain IPO scenarios using local Gemma"):
                     ipo_recent_and_old = []
                     if ipo_news:
+                        # Reserve places for BOTH new and older evidence:
+                        # otherwise eight fresh headlines would crowd out
+                        # all historical IPO context in the Gemma prompt.
                         ipo_recent_and_old = (
-                            ipo_news["recent"]
-                            + ipo_news["older"]
-                            + ipo_news["local_archive"]
+                            ipo_news["recent"][:3]
+                            + ipo_news["older"][:3]
+                            + ipo_news["local_archive"][:2]
+                            + ipo_news["recent"][3:]
+                            + ipo_news["older"][3:]
+                            + ipo_news["local_archive"][2:]
                         )
                     if ipo_market:
                         ipo_recent_and_old = (
-                            ipo_market.get("news", []) + ipo_recent_and_old
+                            ipo_market.get("news", [])[:2]
+                            + ipo_recent_and_old
                         )
                     # Keep citation order consistent with the user's evidence list.
                     deduped = []
