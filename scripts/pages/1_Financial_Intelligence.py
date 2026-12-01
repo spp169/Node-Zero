@@ -80,12 +80,21 @@ with news:
     )
     custom = st.text_input(
         "Enter stock ticker",
-        placeholder="e.g. ANT (not necessarily covered by V7)",
-        help="Used only when 'Other ticker (manual entry)' is selected above.",
-        disabled=(selected != other),
+        placeholder="Type any ticker (e.g. ANT), or leave blank to use the dropdown",
+        help="Always editable. A typed ticker overrides the dropdown selection. "
+             "No need to select Other first. This does not create a V7 model forecast.",
         key="nz_headline_manual_ticker",
     )
-    ticker = custom.strip().upper() if selected == other else selected
+    ticker = custom.strip().upper() if custom.strip() else (
+        "" if selected == other else selected
+    )
+    if custom.strip():
+        st.caption(
+            f"Using manually entered ticker **{ticker}**, regardless of "
+            "the dropdown selection above."
+        )
+    elif selected == other:
+        st.info("Enter a ticker in the text field to analyze this scenario.")
 
     published = middle.date_input("News publication date", value=date.today())
     cutoff = right.date_input("Analysis cutoff (no future news)", value=date.today())
