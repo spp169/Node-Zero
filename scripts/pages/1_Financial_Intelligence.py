@@ -433,10 +433,26 @@ with ipo:
                 "valuation above to calculate future IPO scenarios."
             )
         else:
+            initial_ps = equity / rev
+            st.metric("Your implied starting valuation / revenue", f"{initial_ps:,.2f}×")
+            if initial_ps >= 100:
+                st.warning(
+                    f"The entered initial valuation implies {initial_ps:,.1f}× "
+                    "annual revenue. That is far above the 4×–12× default "
+                    "future scenario multiples; this alone can cause nearly "
+                    "every scenario to show a large decline. Check whether "
+                    "you entered dollars, millions or billions correctly."
+                )
+            if values["offer_price"] is not None and values["offer_price"] > 10000:
+                st.warning(
+                    "Your offer price per individual share appears unusually "
+                    "large. Verify that you did not enter the total offering "
+                    "value where a per-share price was requested."
+                )
             st.caption(
-                "The following starting numbers are **illustrative scenario "
-                "assumptions**, not measured company forecasts. Edit them "
-                "for an actual sensitivity analysis."
+                "The future growth rates and P/S multiples below are examples "
+                "you can change. They are NOT sourced analyst forecasts. "
+                "Changes compare with the initial valuation entered above."
             )
             horizon = st.selectbox("Projection horizon (years)", [1, 2, 3], index=0)
             assumptions = {}
@@ -473,20 +489,56 @@ with ipo:
                     offer_price=values["offer_price"],
                 )
                 view = pd.DataFrame(scenarios)
-                st.bar_chart(
-                    view.set_index("scenario")[
-                        ["scenario_change_vs_offer_valuation_pct"]
-                    ]
+                chart = (
+                    alt.Chart(view)
+                    .mark_bar(size=65)
+                    .encode(
+                        x=alt.X("scenario:N", sort=["Bear", "Base", "Bull"], title="Assumption case"),
+                        y=alt.Y(
+                            "scenario_change_vs_offer_valuation_pct:Q",
+                            title="Valuation change relative to initial assumptions (%)",
+                            scale=alt.Scale(zero=True),
+                        ),
+                        tooltip=[
+                            alt.Tooltip("scenario:N", title="Scenario"),
+                            alt.Tooltip(
+                                "scenario_change_vs_offer_valuation_pct:Q",
+                                title="Implied change (%)", format=".2f",
+                            ),
+                        ],
+                    )
+                    .properties(height=290)
                 )
-                st.dataframe(
-                    view[[
-                        "scenario",
-                        "assumed_annual_revenue_growth_pct",
-                        "assumed_future_price_to_sales",
-                        "scenario_equity_value_usd",
-                        "scenario_change_vs_offer_valuation_pct",
-                    ]].round(2),
-                    hide_index=True, width="stretch",
+                st.altair_chart(chart, use_container_width=True)
+                readable = pd.DataFrame({
+                    "Scenario": [row["scenario"] for row in scenarios],
+                    "Assumed annual revenue growth": [
+                        f"{row['assumed_annual_revenue_growth_pct']:+.0f}%"
+                        for row in scenarios
+                    ],
+                    "Assumed future P/S": [
+                        f"{row['assumed_future_price_to_sales']:,.1f}×"
+                        for row in scenarios
+                    ],
+                    "Future revenue (scenario)": [
+                        f"${row['scenario_revenue_usd'] / 1e6:,.1f}M"
+                        for row in scenarios
+                    ],
+                    "Future equity value (scenario)": [
+                        f"${row['scenario_equity_value_usd'] / 1e6:,.1f}M"
+                        for row in scenarios
+                    ],
+                    "Change vs starting valuation": [
+                        f"{row['scenario_change_vs_offer_valuation_pct']:+.2f}%"
+                        for row in scenarios
+                    ],
+                })
+                st.dataframe(readable, hide_index=True, width="stretch")
+                st.caption(
+                    "Valuation changes use user-entered revenue, starting "
+                    "equity valuation and assumed future P/S multiples. "
+                    "The scenarios do not model dilution, debt or IPO day "
+                    "trading dynamics."
                 )
                 st.warning(
                     "A bull case is not evidence to buy, and a bear case "
@@ -496,33 +548,76 @@ with ipo:
                     "pricing, listing restrictions and other factors."
                 )
                 if st.button("Explain IPO scenarios using local Gemma"):
+                    ipo_recent_and_old = []
+                    if ipo_news:
+                        ipo_recent_and_old = (
+                            ipo_news["recent"]
+                            + ipo_news["older"]
+                            + ipo_news["local_archive"]
+                        )
+                    if ipo_market:
+                        ipo_recent_and_old = (
+                            ipo_market.get("news", []) + ipo_recent_and_old
+                        )
+                    # Keep citation order consistent with the user's evidence list.
+                    deduped = []
+                    seen_urls = set()
+                    for headline_item in ipo_recent_and_old:
+                        source_url = headline_item.get("url", "")
+                        if source_url and source_url not in seen_urls:
+                            seen_urls.add(source_url)
+                            deduped.append(headline_item)
                     evidence = {
-                        "ticker": company.strip(),
-                        "data_source": "User-provided IPO scenario assumptions",
+                        "ticker": public_ticker or company.strip(),
+                        "data_source": (
+                            "User-provided IPO valuation assumptions; "
+                            "optional source-reported issuer headlines "
+                            "and post-listing market data"
+                        ),
+                        "retrieved_at_utc": (
+                            ipo_news.get("retrieved_at_utc") if ipo_news
+                            else (ipo_market.get("retrieved_at_utc") if ipo_market else "")
+                        ),
                         "ipo_assumptions": {
                             "company": company.strip(),
                             "industry": industry,
-                            "revenue_usd": rev,
+                            "annual_revenue_usd": rev,
                             "initial_equity_valuation_usd": equity,
-                            "offer_price_usd": values["offer_price"],
+                            "offer_price_per_share_usd": values["offer_price"],
+                            "initial_price_to_sales": initial_ps,
                             "horizon_years": horizon,
+                            "data_quality": "All valuation inputs supplied by user",
                         },
                         "ipo_scenarios": scenarios,
-                        "news": [],
+                        "news": deduped[:8],
+                        "stock": ipo_market["stock"] if ipo_market else None,
+                        "spy": ipo_market.get("spy") if ipo_market else None,
+                        "qqq": ipo_market.get("qqq") if ipo_market else None,
                         "v7_prediction_available": False,
                         "is_live_tick_feed": False,
                     }
                     try:
                         with st.spinner("Gemma is explaining assumptions and risks..."):
                             reply = ask_local_market_research(
-                                "What upside, downside and uncertainties do "
-                                "these purely user-defined IPO valuation "
-                                "scenarios illustrate? Do not predict a "
-                                "buy/sell decision.",
+                                "Explain the bear/base/bull IPO sensitivity "
+                                "using the exact supplied financial units and "
+                                "sources. Compare any dated pre-listing and "
+                                "recent headlines without treating them as "
+                                "independently verified. Distinguish an "
+                                "already-listed company from an unlisted "
+                                "future issuer. Identify what information "
+                                "is missing for a credible investment decision; "
+                                "do not predict buy/sell decisions.",
                                 evidence,
                             )
                         st.markdown("##### Experimental Gemma IPO explanation")
                         st.write(reply)
+                        st.caption(
+                            "Gemma may misinterpret monetary units or cite "
+                            "headlines incorrectly. Use the scenario table "
+                            "above as the arithmetic source of truth; "
+                            "open news links to check their claims."
+                        )
                     except RuntimeError as exc:
                         st.error(str(exc))
             except ValueError as exc:
