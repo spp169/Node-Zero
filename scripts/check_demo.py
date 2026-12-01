@@ -58,10 +58,29 @@ def main():
     print("PASS: news scenario uses explicit abstention and correct labels")
 
     # A manually supplied external ticker must not be forced into 14 hardcoded names.
+    # Re-acquire widgets after each AppTest rerun; conditional widget
+    # subtrees and earlier references may be stale.
+    company_choices = [
+        x for x in financial.selectbox if x.label == "Primary affected company"
+    ][0]
     company_choices.set_value("Other ticker (manual entry)")
     financial.run()
-    [x for x in financial.text_input if x.label == "Enter stock ticker"][0].set_value("FUTUREIPO")
+    assert not financial.exception
+    selected_now = [
+        x for x in financial.selectbox if x.label == "Primary affected company"
+    ][0]
+    assert selected_now.value == "Other ticker (manual entry)", (
+        f"Manual ticker selection did not persist: {selected_now.value!r}"
+    )
+    manual_tickers = [
+        x for x in financial.text_input if x.label == "Enter stock ticker"
+    ]
+    assert len(manual_tickers) == 1, (
+        "Expected one manual-ticker field after selecting Other"
+    )
+    manual_tickers[0].set_value("FUTUREIPO")
     financial.run()
+    assert not financial.exception
     [x for x in financial.button if x.label == "Analyze news"][0].click().run()
     assert not financial.exception
     assert metric(financial, "Selected company") == "FUTUREIPO"
