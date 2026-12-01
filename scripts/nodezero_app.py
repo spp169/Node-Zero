@@ -18,6 +18,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 from portfolio_replay import build_account_replay
+from ui_style import apply_theme
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,61 +27,40 @@ if not TEST.exists():
     TEST = ROOT / "demo_data/v7_frozen_2023"
 
 st.set_page_config(
-    page_title="Node Zero | Financial AI",
+    page_title="Node Zero | Historical Financial Research",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-st.markdown("""
-<style>
-.block-container {max-width:1350px;padding-top:1.8rem}
-h1,h2,h3 {letter-spacing:-0.025em}
-.stApp div[data-testid="stMetric"] {
-    background: #F4F7FB !important;
-    border: 1px solid #DCE5F0 !important;
-    border-radius: 14px;
-    padding: 16px;
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #132B46 !important;
-    opacity: 1 !important;
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
+apply_theme()
 
 with st.sidebar:
     st.title("NODE ZERO")
     st.caption("Distributed Financial Intelligence")
     st.divider()
-    st.success("V7 historical research available")
-    st.caption("Use the sidebar pages to open Financial Intelligence.")
+    st.caption("V7 · Frozen 2023 evaluation")
+    st.caption("Historical research and GPU benchmarking")
     st.divider()
-    st.caption("Research prototype • No live trading")
+    st.caption("Research only · No live orders")
 
 st.title("Node Zero")
 st.caption(
-    "Multimodal Transformer ensemble | Distributed AI | "
-    "Historical portfolio research"
+    "Distributed Transformer research · Historical stock rankings · "
+    "GPU performance"
 )
 
 st.warning(
-    "Historical simulation only. The 2023 held-out strategy "
-    "underperformed the market. Stock ranking scores are not "
-    "calibrated future-return forecasts."
+    "Frozen 2023 research evaluation, not live investing. The V7 Top-20 "
+    "backtest returned −17.77%, versus SPY +25.35%. "
+    "Model rank scores are not calibrated return forecasts."
 )
 
 tabs = st.tabs([
-    "Portfolio Simulator",
-    "Historical Stock Research",
-    "Distributed AI",
-    "Project Overview",
+    "V7 Portfolio Backtest",
+    "Historical Stock Rankings",
+    "Distributed GPU Results",
+    "Project & Methods",
 ])
 
 summary_path = TEST / "ensemble_top20/summary.json"
@@ -110,7 +90,7 @@ equity = equity.sort_values("asof_date").reset_index(drop=True)
 dates = equity["asof_date"].tolist()
 
 with tabs[0]:
-    st.subheader("2023 Held-Out Portfolio Simulation")
+    st.subheader("V7 Top-20 Strategy · 2023 Held-Out Backtest")
 
     a, b, c, d = st.columns(4)
     for col, name in zip(
@@ -123,7 +103,7 @@ with tabs[0]:
             f"{result['total_return']*100:+.2f}%",
         )
 
-    st.markdown("#### Hypothetical account balance")
+    st.markdown("#### Hypothetical account replay")
     starting_capital = st.number_input(
         "Starting capital ($)",
         min_value=1000.0,
@@ -187,7 +167,7 @@ with tabs[0]:
         "The final day additionally includes closing liquidation."
     )
 
-    st.markdown("#### Portfolio selections")
+    st.markdown("#### Selected Top-20 model stocks")
 
     day_ranks = ranks.loc[
         ranks["asof_date"] == selected
@@ -248,7 +228,7 @@ with tabs[0]:
         )
 
 with tabs[1]:
-    st.subheader("Historical Stock Research")
+    st.subheader("Historical Stock Rankings")
     ticker = st.selectbox(
         "Select a stock",
         sorted(ranks["ticker"].unique()),
@@ -273,7 +253,7 @@ with tabs[1]:
     )
 
 with tabs[2]:
-    st.subheader("Distributed AI Performance")
+    st.subheader("Distributed GPU Performance")
 
     a, b, c = st.columns(3)
     a.metric("Model layers", "12")
@@ -354,7 +334,7 @@ with tabs[2]:
     )
 
     st.divider()
-    st.markdown("#### FinBERT news ablation")
+    st.markdown("#### FinBERT news ablation · 2022 validation")
 
     ablation_path = (
         ROOT / "results/v7_scaling/news_ablation_comparison.csv"
@@ -455,7 +435,7 @@ with tabs[2]:
             )
 
     st.divider()
-    st.markdown("#### Actual six-model ensemble inference")
+    st.markdown("#### Six-model ensemble inference · 2022 validation")
     ensemble_path = ROOT / "results/v7_scaling/ensemble_inference_summary.csv"
     if ensemble_path.exists():
         ensemble = pd.read_csv(ensemble_path).sort_values("gpus")
@@ -477,7 +457,7 @@ with tabs[2]:
             st.markdown(util_path.read_text())
 
 with tabs[3]:
-    st.subheader("About Node Zero")
+    st.subheader("Project Scope, Methods & Findings")
     st.write(
         "Node Zero is a distributed deep-learning research "
         "project combining historical stock-market features, "
@@ -485,18 +465,28 @@ with tabs[3]:
         "portfolio simulation, and GPU performance evaluation."
     )
 
-    st.markdown("#### Evaluation")
+    st.markdown("#### Evaluation design")
     st.write(
-        "The six-model ensemble returned -12.52% during the "
-        "2022 validation period, but returned -17.77% in the "
-        "frozen 2023 held-out evaluation versus SPY's +25.35%."
+        "**Train:** 2,868 trading-date examples (2010–2021). "
+        "**Validation:** 246 (2022). **Frozen test:** 245 (2023). "
+        "Each signal uses price features and precomputed FinBERT "
+        "news embeddings; six checkpoints produce cross-sectional ranks."
+    )
+
+    st.markdown("#### Results")
+    st.write(
+        "The six-checkpoint Top-20 strategy returned −12.52% in "
+        "exploratory 2022 validation and −17.77% in the frozen "
+        "2023 test, versus SPY +25.35% in 2023. The strategy "
+        "did not generalize to the held-out year."
     )
 
     st.markdown("#### Research limitations")
     st.write(
-        "The historical stock universe has survivorship bias; "
-        "news timestamps have availability limitations; "
-        "the relationship graph is not integrated into V7; "
-        "and historical performance does not establish "
-        "predictive profitability."
+        "The fixed 125-stock universe introduces survivorship bias; "
+        "news availability timestamps have limitations; "
+        "the relationship tensor is a zero-valued placeholder; "
+        "and the 2023 test shows strategy underperformance. "
+        "The separate 58-day selective paper replay is not the "
+        "same evaluation as this V7 Top-20 backtest."
     )
