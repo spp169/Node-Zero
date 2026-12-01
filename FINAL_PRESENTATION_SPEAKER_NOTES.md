@@ -1,5 +1,8 @@
 # Node Zero — 15-slide final presentation speaking notes
 
+
+> **December 1 status update (from Slurm `sacct -X`):** All eight final jobs `62340567`, `62340568`, `62340569`, `62340570`, `62340571`, `62340573`, `62340574`, and `62340575` are **COMPLETED, ExitCode 0:0**. `squeue -u "$USER"` was empty. Six 30-epoch jobs ran about 13.5 minutes each and two 90-epoch jobs about 40 minutes each. **Model metrics are not yet extracted or validated; conclusions remain pending until the JSONL data are audited.** This status update supersedes earlier notes below describing these jobs as pending.
+
 **Presentation target:** approximately 15 minutes, excluding questions.  
 **Deck:** `Node_Zero_Final_Presentation_Draft.pptx` was prepared as a local downloadable draft; the PowerPoint binary has **not** been uploaded to GitHub by this connector. The slides reflect repository-verified results as of December 1. Update Slide 13 only after the additional jobs have completed.
 
