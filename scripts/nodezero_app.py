@@ -9,6 +9,7 @@ import json
 import sys
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -315,9 +316,28 @@ with tabs[2]:
             f"{final['efficiency_pct']:.1f}%"
         )
 
-        st.bar_chart(
-            inference.set_index("gpus")[["requests_per_second"]]
+        chart = (
+            alt.Chart(inference)
+            .mark_bar()
+            .encode(
+                x=alt.X("gpus:O", title="Allocated GPUs"),
+                y=alt.Y(
+                    "requests_per_second:Q",
+                    title="Completed requests per second",
+                    scale=alt.Scale(zero=True),
+                ),
+                tooltip=[
+                    alt.Tooltip("gpus:O", title="GPUs"),
+                    alt.Tooltip(
+                        "requests_per_second:Q",
+                        title="Requests/s",
+                        format=".2f",
+                    ),
+                ],
+            )
+            .properties(height=280)
         )
+        st.altair_chart(chart, use_container_width=True)
 
         with st.expander("Detailed inference measurements"):
             st.dataframe(
@@ -354,7 +374,10 @@ with tabs[2]:
         st.bar_chart(
             ablation.set_index("seed")[
                 ["price_only_best_val_ic", "news_best_val_ic"]
-            ]
+            ],
+            stack=False,
+            x_label="Training seed",
+            y_label="Best 2022 validation Spearman IC",
         )
 
         with st.expander("Six-seed comparison"):
