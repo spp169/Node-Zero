@@ -32,7 +32,7 @@ def metric(app, label):
 def main():
     app = start(PAGES[0])
     assert metric(app, "Simulated account value") == "$8,223.38"
-    assert any("V7 Top-20 Strategy" in x.body for x in app.subheader)
+    assert any("V7 Top-20 Strategy" in x.value for x in app.subheader)
     print("PASS: launch entrypoint, naming and historical backtest visible")
     capital = [x for x in app.number_input if x.label == "Starting capital ($)"]
     assert len(capital) == 1
@@ -50,7 +50,7 @@ def main():
     [x for x in financial.button if x.label == "Analyze news"][0].click().run()
     assert not financial.exception
     assert any("ABSTAIN" in str(x.value) for x in financial.info)
-    assert any("Headline Scenario Results" in x.body for x in financial.markdown)
+    assert any("Headline Scenario Results" in x.value for x in financial.markdown)
     print("PASS: news scenario uses explicit abstention and correct labels")
 
     ipo = start(PAGES[1])
