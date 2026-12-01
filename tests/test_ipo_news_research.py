@@ -64,7 +64,8 @@ def test_archive_issuer_search_matches_words_not_ticker_tags(tmp_path):
         path, "Anthropic", date(2023, 1, 1), date(2023, 12, 31),
     )
     assert [x["title"] for x in result] == ["Anthropic announces IPO progress"]
-    assert result[0]["published_at_utc"].startswith("2023-11-02")
+    assert result[0]["published_at_utc"] == ""
+    assert result[0]["available_at_utc"].startswith("2023-11-02")
     assert result[0]["evidence_type"] == "headline_only_local_day_not_timestamp"
 
 
