@@ -479,6 +479,55 @@ with tabs[2]:
         with st.expander("GPU utilization: one-second nvidia-smi samples"):
             st.markdown(util_path.read_text())
 
+
+    st.divider()
+    st.markdown("#### Transformer depth · Controlled four-GPU study")
+    depth4_path = ROOT / "results/v7_scaling/regular4gpu_depth_summary.csv"
+    if depth4_path.exists():
+        depth4 = pd.read_csv(depth4_path).sort_values("layers")
+        st.bar_chart(
+            depth4.set_index("layers")[["mean_dates_per_second_after_warmup"]]
+        )
+        st.dataframe(depth4.round(5), hide_index=True, width="stretch")
+        st.caption(
+            "Six, twelve and eighteen Transformer layers; four GPUs, "
+            "seed 42, 12 short epochs with up to 80 steps each. "
+            "The first two epochs are excluded from throughput. "
+            "Validation IC comes from 2022, not the frozen 2023 test."
+        )
+    else:
+        st.caption(
+            "Four-GPU depth jobs have finished in Slurm. Publish the "
+            "verified summary with scripts/summarize_v7_depth_regular4gpu.py "
+            "to display the measured results here."
+        )
+
+    st.markdown("#### Transformer depth · Sixteen-GPU full-training study")
+    depth16_path = ROOT / "results/v7_scaling/full16gpu_depth_summary.csv"
+    if depth16_path.exists():
+        depth16 = pd.read_csv(depth16_path).sort_values(["layers", "seed"])
+        means = depth16.groupby("layers", as_index=False)[
+            ["aggregate_date_examples_per_second", "best_2022_val_spearman_ic"]
+        ].mean()
+        st.bar_chart(
+            means.set_index("layers")[["aggregate_date_examples_per_second"]]
+        )
+        st.dataframe(depth16.round(5), hide_index=True, width="stretch")
+        st.caption(
+            "Six versus eighteen layers across seeds 42 and 123; "
+            "16 GPUs and 30 full epochs per run. Plotted throughput is "
+            "averaged across available completed seeds. Validation IC "
+            "is checkpoint-selected from 2022. This is a model-depth "
+            "study, not evidence of improved 2023 investment returns."
+        )
+    else:
+        st.caption(
+            "All four depth jobs completed on 16 GPUs, but the "
+            "per-run metrics have not yet been imported into the "
+            "portable demo. Run scripts/summarize_v7_depth_full16gpu.py "
+            "and publish its validated small CSV summary."
+        )
+
 with tabs[3]:
     st.subheader("Project Scope, Methods & Findings")
     st.write(
