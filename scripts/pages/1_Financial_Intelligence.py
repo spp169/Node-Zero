@@ -76,13 +76,15 @@ with news:
         format_func=lambda value: (
             f"{value} — {COMPANIES[value][0]}" if value in COMPANIES else value
         ),
+        key="nz_headline_primary_ticker",
     )
-    custom = ""
-    if selected == other:
-        custom = st.text_input(
-            "Enter stock ticker",
-            placeholder="e.g. ANT (not necessarily covered by V7)",
-        )
+    custom = st.text_input(
+        "Enter stock ticker",
+        placeholder="e.g. ANT (not necessarily covered by V7)",
+        help="Used only when 'Other ticker (manual entry)' is selected above.",
+        disabled=(selected != other),
+        key="nz_headline_manual_ticker",
+    )
     ticker = custom.strip().upper() if selected == other else selected
 
     published = middle.date_input("News publication date", value=date.today())
