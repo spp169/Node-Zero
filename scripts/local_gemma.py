@@ -149,7 +149,7 @@ CURRENT_RESEARCH_SYSTEM = (
     "Do not turn past momentum into a calibrated forecast. "
     "A shift in supplier demand may benefit one business and hurt "
     "another, but infer neither direction without measured evidence. "
-     "Any user_hypothetical_headline is an UNVERIFIED hypothetical, never a real news event. "
+    "Any user_hypothetical_headline is an UNVERIFIED hypothetical, never a real news event. "
     "When relevant, identify bullish, bearish, and uncertain possible "
     "channels, distinguish each from verified observations, and cite "
     "only supplied headlines as [N1], [N2] etc. "
@@ -194,9 +194,9 @@ def build_market_research_messages(question: str, evidence: dict) -> list[dict]:
         {"role": "system", "content": CURRENT_RESEARCH_SYSTEM},
         {"role": "user", "content": (
             "Answer the following research question using ONLY the listed "
-            "date-stamped evidence. No retrospective knowledge outside it.\\n"
-            f"QUESTION: {str(question)[:1200]}\\n"
-            "EVIDENCE JSON:\\n" + json.dumps(limited, ensure_ascii=False)
+            "date-stamped evidence. No retrospective knowledge outside it.\n"
+            f"QUESTION: {str(question)[:1200]}\n"
+            "EVIDENCE JSON:\n" + json.dumps(limited, ensure_ascii=False)
         )},
     ]
 
