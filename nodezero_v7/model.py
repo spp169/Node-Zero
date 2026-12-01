@@ -45,6 +45,9 @@ class NodeZeroV7(NodeZeroV2):
         fused = p + news_present.to(p.dtype) * torch.sigmoid(self.news_gate(combined)) * self.fusion(combined)
 
         edge = self.relation_score(relation).squeeze(-1)
+        # Missing relationships must contribute zero, even if
+        # the learned relation_score layer has a nonzero bias.
+        edge = edge * relation.abs().sum(dim=-1).gt(0).to(edge.dtype)
         edge = edge - torch.diag_embed(
             torch.diagonal(edge, dim1=-2, dim2=-1)
         )

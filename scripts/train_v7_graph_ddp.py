@@ -16,6 +16,7 @@ def run():
     p=argparse.ArgumentParser()
     p.add_argument('--data',default='data/processed/v6_price_only')
     p.add_argument('--news-index',default='data/processed/v6_multimodal/news_index')
+    p.add_argument('--no-graph',action='store_true',help='Disable financial graph relationships')
     p.add_argument('--no-news',action='store_true',help='Price-only control: identical news tensor shape but all masks false')
     p.add_argument('--out',required=True)
     p.add_argument('--epochs',type=int,default=5)
@@ -63,7 +64,7 @@ def run():
     best=-float('inf') if a.checkpoint_metric=='ic' else float('inf')
     def forward(model,b):
         batch,s=b['market'].shape[:2]
-        return model(b['market'].float(),b['news'].float(),b['news_mask'],b['relation'].float(),asset_mask=b['asset_mask'])
+        return model(b['market'].float(),b['news'].float(),b['news_mask'],(torch.zeros_like(b['relation']) if a.no_graph else b['relation']).float(),asset_mask=b['asset_mask'])
 
     def mark_training_phase(epoch, event):
         folder = os.environ.get("NZ_MONITOR_DIR")
@@ -157,7 +158,7 @@ def run():
                  'val_top10_bottom10_log_spread':mean_spread,'val_ic_dates':len(daily_ic),
                  'rank_weight':a.rank_weight,'relative_weight':a.relative_weight,
                  'price_lr':a.price_lr,'news_lr':a.news_lr,
-                 'news_used':not a.no_news,'relations_used':True,'relationships_csv':a.relationships_csv,'max_steps':a.max_steps}
+                 'news_used':not a.no_news,'relations_used':not a.no_graph,'relationships_csv':a.relationships_csv,'max_steps':a.max_steps}
             print(json.dumps(log),flush=True)
             with (outdir/'metrics.jsonl').open('a') as f:f.write(json.dumps(log)+'\n')
             chosen=mean_ic if a.checkpoint_metric=='ic' else rmse
