@@ -106,7 +106,7 @@ Create an environment and install the demo dependencies:
 
 Launch:
 
-    streamlit run scripts/nodezero_app.py
+    streamlit run scripts/Node_Zero.py
 
 Open the local Streamlit URL displayed by the terminal.
 
@@ -136,16 +136,57 @@ require additional data, weights, and a compatible GPU environment.
 5. Financial Intelligence: rule-based headline and IPO scenarios.
 6. 2026 Market Research: sourced IPO information and a
    dated market-data snapshot.
-7. Historical AI Assistant: actual frozen 2023 percentile scores
-   and date-restricted document lookup. Without sourced document
-   text it abstains; it does NOT currently call Gemma or return
-   personalized buy/sell instructions.
+7. Historical AI Research Assistant: frozen 2023 percentile scores,
+   dated headline retrieval, and **optional** on-device Gemma 3 1B
+   natural-language interpretation through Ollama. It does not
+   forecast live prices or make personalized trading recommendations.
 
 The financial-news and IPO forms are scenario-analysis tools.
 They do not perform online RAG or live FinBERT inference.
 
 The 2026 market snapshot is stored, timestamped data.
 It is not a streaming market feed.
+
+## Two distinct historical portfolio demonstrations
+
+The primary V7 Top-20 research backtest covers **245 held-out
+2023 trading cycles** and returned **−17.77%**, versus SPY
+**+25.35%**. A hypothetical $10,000 balance scaled from
+the frozen equity curve ends at approximately $8,223.38.
+No actual money was traded or lost.
+
+A separate selective 58-day historical paper-ledger replay
+(`scripts/market_replay.py`, dependent on
+`runs/paper_selective`) ended on September 25, 2023
+with a **−0.35%** portfolio result and includes cash,
+simulated shares, and executed virtual transactions.
+The two simulations have **different strategies, date
+ranges, and accounting assumptions** and must not be
+presented as one cumulative return.
+
+## Release checks
+
+The two Python environments have different dependencies:
+
+**Perlmutter PyTorch module (numerical tests):**
+
+    module load pytorch
+    python -m pytest tests -q
+
+**Separate demo environment (Streamlit smoke test):**
+
+    "$HOME/nodezero_ui_env/bin/python" scripts/check_demo.py
+
+**Local Mac browser (same code, optional Ollama model):**
+
+    source .venv/bin/activate
+    python scripts/check_demo.py
+    python -m streamlit run scripts/Node_Zero.py --server.port 8504
+
+Use the actual browser to verify text contrast, navigation,
+date sliders, 2023 backtest amounts, IPO calculation, news
+cutoff rejection, and the local Gemma output. An automated
+prompt test does **not** prove model-generated claims are true.
 
 ## Optional historical headline retrieval
 
@@ -175,9 +216,10 @@ with an authorized private copy mechanism such as `scp` after
 checking the dataset's redistribution terms. Do not publish
 or redistribute the headline dataset without permission.
 
-**The current assistant is deterministic; Gemma is not deployed.**
-A typed question can help rank retrieved headlines, but cannot
-be answered by a conversational model yet.
+**The assistant works without a language model by default.**
+When a local Ollama instance and Gemma 3 1B are available, users
+can choose generated explanations of the supplied historical evidence.
+Gemma has been demonstrated on the Mac but is not a hosted service.
 
 ## Optional live local Gemma explanations (Mac)
 
@@ -227,7 +269,9 @@ an actual Perlmutter GPU run instead of claiming live inference.
   or user cash ledger is available.
 - The historical news index consists of embeddings and metadata.
   The separate merged news file contains headlines, but no
-  verified full article texts. Gemma RAG is not deployed.
+  independently verified full article texts. Optional Gemma
+  generation is headline-grounded, not production full-text RAG.
+  Language-model explanations can hallucinate or misread headlines.
 - V7 has not been validated for live 2026 stock predictions.
 - Recently listed companies are covered by a separate
   research workflow, not the historical V7 forecasting pipeline.
