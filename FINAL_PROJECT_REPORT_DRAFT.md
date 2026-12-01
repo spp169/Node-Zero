@@ -1,5 +1,29 @@
 # Node Zero — Final Distributed Deep Learning Research Report
 
+## Final verified learning-rate findings — December 1, 2026
+
+**Status:** All 12 of 12 runs passed the complete-epoch log validator and the eight new Slurm jobs finished with exit code `0:0`. The two paired CSVs in `results/v7_scaling/` reproduce the validated terminal output (2022 validation only):
+
+- [Five paired seeds, 30 epochs](results/v7_scaling/final_lr_pairs_30epoch_20261201.csv)
+- [Paired seed-42 runs, 90 epochs](results/v7_scaling/final_lr_pairs_90epoch_20261201.csv)
+
+The price branch used learning rate **0.0003** in both variants; the news branch used **0.0003** (equal) or **0.0001** (separate). The V7 Large configuration used 12 Transformer layers, hidden dimension 768, eight heads, 16 GPUs and no training step cap.
+
+| Seed | Equal LR: best validation IC | Separate LR: best validation IC | Separate − equal |
+|---:|---:|---:|---:|
+| 7 | 0.041998 | 0.038263 | −0.003736 |
+| 17 | 0.039131 | 0.034523 | −0.004608 |
+| 42 | 0.038569 | 0.043052 | +0.004483 |
+| 101 | 0.031770 | 0.037839 | +0.006069 |
+| 123 | 0.042773 | 0.034261 | −0.008512 |
+| **Mean** | **0.038848** | **0.037588** | **−0.001261** |
+
+**Interpretation:** The separate-learning-rate variant won 2 of the 5 paired seeds. The mean paired IC difference was −0.001261 (separate minus equal). This does **not** support a consistent benefit from reducing the news learning rate. Differences vary across seeds and the study was exploratory; do not claim statistical significance or real-world trading profitability.
+
+**Longer training:** At seed 42, the best IC values after training to 90 epochs were **identical** to the previously measured 30-epoch maxima: 0.038569 (equal LR) and 0.043052 (separate LR). Neither 90-epoch run improved the best achieved validation IC. A 90-epoch run is a separate training run, **not** a continuation of the earlier 30-epoch checkpoint. Further run details (best epoch, throughput, GPU memory, and first-30-vs-after-30) are in the generated `final_lr_all_verified_20261201.csv` on Perlmutter and have **not** yet been published or individually reviewed in this repository.
+
+**The frozen 2023 evaluation is unchanged:** Top-20 −17.77% versus SPY +25.35%. This LR work is strictly a 2022 checkpoint-selected validation study and is not grounds for revisiting model selection on the 2023 held-out set.
+
 
 > **December 1 status update (from Slurm `sacct -X`):** All eight final jobs `62340567`, `62340568`, `62340569`, `62340570`, `62340571`, `62340573`, `62340574`, and `62340575` are **COMPLETED, ExitCode 0:0**. `squeue -u "$USER"` was empty. Six 30-epoch jobs ran about 13.5 minutes each and two 90-epoch jobs about 40 minutes each. **Model metrics are not yet extracted or validated; conclusions remain pending until the JSONL data are audited.** This status update supersedes earlier notes below describing these jobs as pending.
 
