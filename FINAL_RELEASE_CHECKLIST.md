@@ -77,13 +77,21 @@ light/dark appearance. Every metric label and value must be readable.
   values scale accordingly but historical percentage returns do not.
 - Confirm the 2022 news-ablation bars appear **side by side**,
   not stacked, and inference bars start from zero.
-- In Headline Scenarios, select NVDA and submit a *hypothetical*
-  dated NVIDIA headline. It should detect terms and **ABSTAIN**
-  without a validated return signal. Future headline dates relative
-  to the cutoff must be rejected.
+- In Headline Scenarios, confirm the ticker selector includes the
+  frozen V7 stock universe rather than only the 14 hand-curated
+  names; test `Other ticker (manual entry)` for a company not in the
+  historical universe. Submit a *hypothetical* NVIDIA headline and
+  confirm **ABSTAIN** without a verified return signal. Select
+  Microsoft for an Apple headline and confirm a company mismatch
+  warning; no automatic negative competitor price effect is proven.
+  Future headline dates relative to cutoff must be rejected.
+  Changing an input or submitting an invalid value must not display
+  the previously submitted result.
 - In IPO Valuation Scenarios, enter a hypothetical $1B valuation
   and $100M annual revenue; expect a 10.00x price-to-sales multiple.
-  Revenue 0 must be rejected.
+  Revenue 0 must be rejected, and old valid results must disappear
+  after entering new or invalid inputs. IPO input values are not
+  trained V7 predictions.
 - In Historical AI Research Assistant, choose a 2023 stock/date,
   inspect the actual rank and cited past headlines, enable
   local Gemma 3 1B, and generate a response. Reject any output
@@ -111,11 +119,19 @@ iris
 python scripts/summarize_v7_depth_regular4gpu.py
 ```
 
-Last verified: 18-layer four-GPU short pilot job **62324481**
-completed 3 epochs on four GPUs, with 10.64 GiB peak PyTorch
-memory and maximum observed exploratory 2022 validation IC
-of 0.03102. Full matched-depth jobs were submitted afterward;
-**pending jobs have no measured results yet**.
+User's November 30 Slurm `sacct` output confirmed **all eight depth jobs
+COMPLETED with exit 0:0**, including the short 18-layer 4-GPU pilot
+(jid 62324481), three 4-GPU matched-depth experiments (62324685,
+62324686, 62325103) and four full 16-GPU experiments (62316421,
+62316441, 62316442, 62316443). Job success alone does not validate
+metric values. The pilot completed 3 epochs with 10.64 GiB peak
+PyTorch memory and best observed 2022 validation IC of 0.03102.
+
+**Publish the depth results:** With `module load pytorch` run
+`python scripts/summarize_v7_depth_regular4gpu.py` and
+`python scripts/summarize_v7_depth_full16gpu.py`; verify both summaries
+against the underlying `runs/*/metrics.jsonl` files. These scripts
+exclude incomplete epoch logs and never evaluate on 2023.
 
 Reported, completed experiments include:
 
