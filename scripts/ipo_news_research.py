@@ -131,7 +131,7 @@ def load_local_ipo_headlines(
         return []
     issuer = validate_issuer_name(company)
     validate_window(start, end)
-    pattern = re.compile(r"(?<!\\w)" + re.escape(issuer) + r"(?!\\w)", re.I)
+    pattern = re.compile(r"(?<!\w)" + re.escape(issuer) + r"(?!\w)", re.I)
     items = []
     with path.open(encoding="utf-8") as source:
         for raw in source:
@@ -153,7 +153,8 @@ def load_local_ipo_headlines(
             items.append({
                 "title": title[:350],
                 "publisher": str(row.get("publisher") or "Unknown publisher")[:100],
-                "published_at_utc": day + "T23:59:59+00:00",
+                "published_at_utc": str(row.get("available_at_utc", "")),
+                "publication_timestamp_audited": False,
                 "source_reported_day": day,
                 "url": url,
                 "evidence_type": "headline_only_local_day_not_timestamp",
