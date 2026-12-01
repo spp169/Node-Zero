@@ -86,6 +86,19 @@ def main():
     assert metric(financial, "Selected company") == "FUTUREIPO"
     print("PASS: manual ticker scenario does not invent trained model coverage")
 
+    # Manual ticker must work even if the user leaves a normal listed
+    # stock selected in the dropdown (no "Other" step required).
+    direct = start(PAGES[1])
+    [x for x in direct.text_area if x.label == "News text"][0].set_value(
+        "Anthropic signs new infrastructure supply deal"
+    )
+    [x for x in direct.text_input if x.label == "Enter stock ticker"][0].set_value("ANT")
+    direct.run()
+    [x for x in direct.button if x.label == "Analyze news"][0].click().run()
+    assert not direct.exception
+    assert metric(direct, "Selected company") == "ANT"
+    print("PASS: manual ticker overrides the dropdown without selecting Other")
+
     ipo = start(PAGES[1])
     inputs = {
         "IPO company": "Example Company",
@@ -99,6 +112,15 @@ def main():
     assert not ipo.exception
     assert metric(ipo, "Implied price-to-sales multiple") == "10.00×"
     print("PASS: IPO ratio uses provided assumptions")
+    assert any(
+        x.label == "Fetch recent and historical issuer headlines"
+        for x in ipo.button
+    )
+    assert any(
+        x.label == "Fetch observed post-listing stock data"
+        for x in ipo.button
+    )
+    print("PASS: IPO research controls render without network requests")
     [x for x in ipo.text_input if x.label == "Annual revenue ($), optional"][0].set_value("0")
     ipo.run()
     [x for x in ipo.button if x.label == "Analyze IPO scenario"][0].click().run()
