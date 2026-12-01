@@ -6,21 +6,23 @@ import streamlit as st
 import pandas as pd
 from datetime import date
 from intelligence_engine import COMPANIES, analyze_news, analyze_ipo
+from ui_style import apply_theme
 
 st.set_page_config(page_title="Node Zero | Financial Intelligence", layout="wide")
-st.title("NODE ZERO — Financial Intelligence")
-st.caption("Transparent scenario research • No invented sources • Paper trading only • Not live model inference")
-news, ipo = st.tabs(["News and company impact", "IPO research screen"])
+apply_theme()
+st.title("Financial Intelligence")
+st.caption("Headline and IPO scenarios · User-provided inputs · No live model forecasts")
+news, ipo = st.tabs(["Headline Scenarios", "IPO Valuation Scenarios"])
 with news:
-    st.subheader("Analyze a financial headline")
-    st.write("Paste a dated headline and choose its primary company. This initial panel uses transparent rules, **not yet FinBERT or learned stock-impact predictions**.")
+    st.subheader("Headline Scenario Analysis")
+    st.write("Enter a headline and select its company. This page detects predefined wording and possible economic relationships; it **does not** verify the source, run FinBERT, or forecast stock returns.")
     headline = st.text_area("News text", placeholder="Example: NVIDIA raises guidance following strong AI accelerator demand", height=110)
     left, middle, right = st.columns(3)
     ticker = left.selectbox("Primary affected company", sorted(COMPANIES))
     published = middle.date_input("News publication date", value=date.today())
     cutoff = right.date_input("Analysis cutoff (no future news)", value=date.today())
-    st.caption("Optional: enter a validated numerical model prediction only if it truly comes from the same cutoff. Leave blank for news-only analysis.")
-    forecast_str = st.text_input("Model's 1-day predicted return, decimal (optional)", placeholder="Example: 0.012 for +1.2% — do not invent this")
+    st.caption("Optional numerical input is a user-provided scenario assumption only; Node Zero does not generate or validate it. Leave blank for wording analysis.")
+    forecast_str = st.text_input("Hypothetical 1-day return assumption (decimal, optional)", placeholder="Example: 0.012 for +1.2% — do not invent this")
     if st.button("Analyze news", type="primary"):
         try:
             forecast = float(forecast_str) if forecast_str.strip() else None
@@ -30,7 +32,7 @@ with news:
             st.error(str(e))
     result = st.session_state.get("nz_news_result")
     if result:
-        st.markdown("### Evidence-based decision explanation")
+        st.markdown("### Headline Scenario Results")
         st.info(result["paper_signal"])
         a,b,c=st.columns(3)
         a.metric("Company", result["company"])
@@ -44,8 +46,8 @@ with news:
         st.caption(f"Headline published {result['published_at']} • analysis cutoff {result['cutoff']}")
         st.download_button("Export explanation as JSON", __import__('json').dumps(result, indent=2), file_name="nodezero_news_analysis.json", mime="application/json")
 with ipo:
-    st.subheader("Research a proposed IPO")
-    st.write("Enter documented offering data. This panel does not fabricate share prices or recommend trading an unlisted stock.")
+    st.subheader("IPO Valuation Scenario")
+    st.write("Enter hypothetical or independently documented offering figures. The page calculates a valuation multiple and identifies information gaps; it does not retrieve filings or establish a fair price.")
     company = st.text_input("IPO company", placeholder="Name from a filing")
     industry = st.selectbox("Industry", ["AI / software", "Semiconductors", "Consumer", "Healthcare", "Financial services", "Other"])
     price_str = st.text_input("Offer price per share ($), optional")
@@ -61,7 +63,7 @@ with ipo:
             st.error(str(e))
     result = st.session_state.get("nz_ipo_result")
     if result:
-        st.markdown("### IPO assessment")
+        st.markdown("### IPO Scenario Results")
         st.info(result["assessment"])
         if result["price_to_sales"] is not None:
             st.metric("Implied price-to-sales multiple", f"{result['price_to_sales']:.2f}×")
@@ -70,52 +72,3 @@ with ipo:
         st.write("**What this signifies:**", result["reason"])
         st.write("**Evidence provenance:**", result["evidence"])
         st.download_button("Export IPO assessment as JSON", __import__('json').dumps(result, indent=2), file_name="nodezero_ipo_assessment.json", mime="application/json")
-
-
-# NODEZERO_CONTRAST_FIX_V1
-st.markdown("""
-<style>
-/* Light, readable cards for financial and GPU metrics. */
-.stApp div[data-testid="stMetric"] {
-    background: #F4F7FB !important;
-    border: 1px solid #DCE5F0 !important;
-    border-radius: 14px !important;
-    padding: 18px !important;
-    box-shadow: 0 2px 5px rgba(20, 40, 70, 0.04);
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #132B46 !important;
-    opacity: 1 !important;
-}
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-.stApp div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
-
-
-
-# NODEZERO_READABLE_METRICS
-st.markdown("""
-<style>
-div[data-testid="stMetric"] {
-    background: #F1F5FA !important;
-    border: 1px solid #D8E2EE !important;
-    border-radius: 12px !important;
-    padding: 18px !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricValue"],
-div[data-testid="stMetric"] [data-testid="stMetricValue"] * {
-    color: #152B46 !important;
-    opacity: 1 !important;
-}
-div[data-testid="stMetric"] [data-testid="stMetricLabel"],
-div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {
-    color: #475569 !important;
-    opacity: 1 !important;
-}
-</style>
-""", unsafe_allow_html=True)
