@@ -22,6 +22,8 @@ it validates the twelve selected logs and creates small result CSVs.
 The older `scripts/summarize_v7_lr_16gpu.py` covers the original
 four jobs only.
 
+**Final academic deliverables:** [Research report draft](FINAL_PROJECT_REPORT_DRAFT.md) · [15-minute speaking notes](FINAL_PRESENTATION_SPEAKER_NOTES.md) · [Final release audit runner](scripts/final_release_audit.sh). The PowerPoint draft is available as a separate downloadable artifact and is not yet part of the Git repository. New LR findings must not be added until the actual jobs complete and the CSVs pass validation.
+
 The frozen 2023 held-out Top-20 result is unchanged (**−17.77%**,
 versus SPY **+25.35%**). All new learning-rate comparisons use 2022
 validation; do not revisit 2023 to select a new model.
