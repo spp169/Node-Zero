@@ -153,7 +153,8 @@ def load_local_ipo_headlines(
             items.append({
                 "title": title[:350],
                 "publisher": str(row.get("publisher") or "Unknown publisher")[:100],
-                "published_at_utc": str(row.get("available_at_utc", "")),
+                "published_at_utc": "",
+                "available_at_utc": str(row.get("available_at_utc", "")),
                 "publication_timestamp_audited": False,
                 "source_reported_day": day,
                 "url": url,
