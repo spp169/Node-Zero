@@ -74,7 +74,7 @@ chart = (
     )
     .properties(height=360)
 )
-st.altair_chart(chart, width="stretch")
+st.altair_chart(chart, use_container_width=True)
 if len(completed) < 2:
     st.caption(
         "Only one GPU-count configuration has measured results. "
@@ -100,7 +100,7 @@ st.dataframe(
         }
     ),
     hide_index=True,
-    width="stretch",
+    use_container_width=True,
 )
 
 st.subheader("Interpretation and limitations")
