@@ -47,4 +47,18 @@ At a fixed 64-MiB payload, observed latency rose from **0.566866 ms (4 GPUs)** t
 
 ## Repeatability follow-up
 
-A three-task, one-node-per-task 4-GPU Slurm array (**62387375**) was last observed pending. Its longer trials are an **independent study** with different timing settings and should not be pooled directly with the three jobs above. Publish between-job statistics only after the array tasks finish and their JSON outputs are validated. The analysis code is [`scripts/summarize_nccl_repeatability.py`](../../scripts/summarize_nccl_repeatability.py).
+Two repeatability array tasks of job **62387375** were confirmed **COMPLETED (0:0)**, each in 22 seconds. Their output JSON files report Slurm job IDs **62387375** and **62387824**, 4 GPUs, 10 trials, and 200 timed iterations per trial. A third task (**62387375_2**) was last observed pending for priority; its final outcome is **unverified**. The two existing files remain in the user's NERSC scratch space; they have **not** been published as repository artifacts.
+
+The user ran [`scripts/summarize_nccl_repeatability.py`](../../scripts/summarize_nccl_repeatability.py) on the two files. The following values are **preliminary and supplied from its CSV output**, not an independently revalidated or published three-job dataset:
+
+| Payload | Independent jobs | Mean of job means (ms) | Between-job sample SD (ms) |
+|---|---:|---:|---:|
+| 1 MiB | 2 | 0.054489 | 0.000706 |
+| 16 MiB | 2 | 0.179565 | 0.000563 |
+| 64 MiB | 2 | 0.546907 | 0.000586 |
+
+These longer runs have different benchmark settings and **must not be pooled directly** with the 4/8/16-GPU comparison. Two jobs are insufficient to make a strong across-job reliability claim. A third job is optional follow-up, not a blocker for review of the finished dashboard and original nine-row comparison.
+
+## Scope of the final handoff
+
+The finished, reproducible results for this contribution are the three dashboard pages and the **tracked 4/8/16-GPU NCCL measurements**. The preliminary repeatability outputs remain separately labeled. No further GPU allocation is necessary for the handoff; team integration requires explicit reviewer approval.
