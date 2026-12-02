@@ -1,0 +1,4 @@
+slurm_job_id,gpus,message_mib,trials,iterations_per_trial,mean_ms_per_collective,sample_sd_ms,payload_gib_per_s,source_json
+62382779,4,1,3,30,0.057900,0.001934,16.866436,results/tirth_nccl/nccl_4gpu_62382779.json
+62382779,4,16,3,30,0.179687,0.000089,86.956990,results/tirth_nccl/nccl_4gpu_62382779.json
+62382779,4,64,3,30,0.566866,0.021983,110.255430,results/tirth_nccl/nccl_4gpu_62382779.json
