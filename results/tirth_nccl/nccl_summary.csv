@@ -2,3 +2,9 @@ slurm_job_id,gpus,message_mib,trials,iterations_per_trial,mean_ms_per_collective
 62382779,4,1,3,30,0.057900,0.001934,16.866436,results/tirth_nccl/nccl_4gpu_62382779.json
 62382779,4,16,3,30,0.179687,0.000089,86.956990,results/tirth_nccl/nccl_4gpu_62382779.json
 62382779,4,64,3,30,0.566866,0.021983,110.255430,results/tirth_nccl/nccl_4gpu_62382779.json
+62383404,8,1,3,30,0.179248,0.004732,5.448106,results/tirth_nccl/nccl_8gpu_62383404.json
+62383404,8,16,3,30,0.475532,0.013187,32.857954,results/tirth_nccl/nccl_8gpu_62383404.json
+62383404,8,64,3,30,1.703542,0.039163,36.688271,results/tirth_nccl/nccl_8gpu_62383404.json
+62383474,16,1,3,30,0.313889,0.014856,3.111176,results/tirth_nccl/nccl_16gpu_62383474.json
+62383474,16,16,3,30,0.725368,0.002641,21.540786,results/tirth_nccl/nccl_16gpu_62383474.json
+62383474,16,64,3,30,1.842251,0.019694,33.925885,results/tirth_nccl/nccl_16gpu_62383474.json

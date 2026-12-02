@@ -52,7 +52,7 @@ def main():
     rows.sort(key=lambda r: (r["gpus"], r["message_mib"], r["slurm_job_id"]))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="\n") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     print(f"Wrote {len(rows)} benchmark rows to {args.out}")
