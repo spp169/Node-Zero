@@ -9,7 +9,7 @@ import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader, DistributedSampler
 from nodezero_v7.graph_dataset import V7GraphNewsDataset
-from nodezero_v7.model import NodeZeroV7, make_optimizer_v7, portfolio_loss
+from nodezero_v7.graph_model import NodeZeroV7Graph, make_optimizer_v7, portfolio_loss
 
 
 def run():
@@ -54,7 +54,7 @@ def run():
     trloader=DataLoader(train,batch_size=a.batch_size,shuffle=sampler is None,sampler=sampler,
                         drop_last=True,num_workers=0,pin_memory=device.type=='cuda')
     vloader=DataLoader(val,batch_size=a.batch_size,shuffle=False,num_workers=0)
-    network=NodeZeroV7(market_features=train.f,news_features=768,hidden=a.hidden,
+    network=NodeZeroV7Graph(market_features=train.f,news_features=768,hidden=a.hidden,
                        heads=a.heads,layers=a.layers,max_history=max(128,train.window)).to(device)
     optimizer=make_optimizer_v7(network,price_lr=a.price_lr,news_lr=a.news_lr)
     if distributed:network=DDP(network,device_ids=[device.index] if device.type=='cuda' else None)
