@@ -31,9 +31,20 @@ Measured payload throughput increases with message size, while per-collective la
 - Workload, tensor dtype, CUDA/NCCL version, job placement, and concurrent cluster traffic affect timing.
 - No trained checkpoint, news data, 2023 evaluation set, or investment performance is involved.
 
-## Multi-node follow-ups
+## Completed 4/8/16-GPU communication comparison
 
-- 8 GPU / two-node job **62383404**: submitted, last observed pending.
-- 16 GPU / four-node job **62383474**: submitted, last observed pending.
+The following three NERSC Slurm jobs **completed with exit code 0:0** and produced raw JSON files: **62382779** (4 GPUs, one node, 22 s); **62383404** (8 GPUs, two nodes, 22 s); **62383474** (16 GPUs, four nodes, 26 s). Each job used 10 warm-up collectives, 30 timed iterations per trial, and 3 trials per message size. Values are means of per-trial *slowest-rank* latency, not model throughput.
 
-Do not infer results for these configurations before their output JSON files have been checked. The planned comparison should report per-collective latency and variability **at the same message size**, with node topology disclosed. Do not describe total throughput speedup from these collective-latency tests as model scaling.
+| Payload | 4 GPUs, 1 node (ms) | 8 GPUs, 2 nodes (ms) | 16 GPUs, 4 nodes (ms) |
+|---|---:|---:|---:|
+| 1 MiB | 0.057900 | 0.179248 | 0.313889 |
+| 16 MiB | 0.179687 | 0.475532 | 0.725368 |
+| 64 MiB | 0.566866 | 1.703542 | 1.842251 |
+
+The per-message trial sample SDs (ms) are recorded in [`nccl_summary.csv`](nccl_summary.csv). Raw provenance: [4-GPU JSON](nccl_4gpu_62382779.json), [8-GPU JSON](nccl_8gpu_62383404.json), and [16-GPU JSON](nccl_16gpu_62383474.json). The summarizer is [`scripts/summarize_nccl_collectives.py`](../../scripts/summarize_nccl_collectives.py).
+
+At a fixed 64-MiB payload, observed latency rose from **0.566866 ms (4 GPUs)** to **1.842251 ms (16 GPUs)**. Increasing participant count and crossing node boundaries can affect the collective, but these single-job measurements cannot isolate causes, topology effects, or network contention. **Do not interpret this as V7 model scaling or as NCCL physical bus bandwidth.** The existing team V7 training/inference scaling experiments measure different workloads and should remain separate.
+
+## Repeatability follow-up
+
+A three-task, one-node-per-task 4-GPU Slurm array (**62387375**) was last observed pending. Its longer trials are an **independent study** with different timing settings and should not be pooled directly with the three jobs above. Publish between-job statistics only after the array tasks finish and their JSON outputs are validated. The analysis code is [`scripts/summarize_nccl_repeatability.py`](../../scripts/summarize_nccl_repeatability.py).
