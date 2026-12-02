@@ -122,7 +122,7 @@ accuracy_chart = (
     .properties(height=320)
 )
 
-st.altair_chart(accuracy_chart, width="stretch")
+st.altair_chart(accuracy_chart, use_container_width=True)
 
 by_seed["Difference (pp)"] = (
     by_seed["Price + news"] - by_seed["Price only"]
@@ -137,7 +137,7 @@ st.dataframe(
         }
     ),
     hide_index=True,
-    width="stretch",
+    use_container_width=True,
 )
 
 improved_seeds = int((by_seed["Difference (pp)"] > 0).sum())
@@ -202,14 +202,14 @@ with cm_left:
     st.markdown("**Price-only model**")
     st.dataframe(
         confusion_table(filtered, "price_prediction"),
-        width="stretch",
+        use_container_width=True,
     )
 
 with cm_right:
     st.markdown("**Price + news model**")
     st.dataframe(
         confusion_table(filtered, "multimodal_prediction"),
-        width="stretch",
+        use_container_width=True,
     )
 
 st.caption(
@@ -259,7 +259,7 @@ st.bar_chart(comparison, x="Outcome", y="Records")
 st.dataframe(
     comparison,
     hide_index=True,
-    width="stretch",
+    use_container_width=True,
 )
 
 st.divider()
