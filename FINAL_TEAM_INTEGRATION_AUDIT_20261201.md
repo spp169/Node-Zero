@@ -20,6 +20,16 @@
 - **Tirth NCCL:** Tracked 4-GPU/one-node result job `62382779` has synthetic float32 all-reduce means **0.057900 ms (1 MiB), 0.179687 ms (16 MiB), 0.566866 ms (64 MiB)**. Three trials in one job; the payload/time figure is **not** bus bandwidth. Two multi-node jobs `62383404` (8 GPUs) and `62383474` (16 GPUs) were **PENDING at the last documented status**; their current Slurm states and any JSON outputs have not been checked in this chat. Do not submit duplicates.
 - **Existing final LR:** 12/12 V7 LR metrics validated; five seed mean 2022 validation IC equal **0.038848**, separate **0.037588** (difference **−0.001261**); 90 epochs did not improve the seed-42 best validation IC. Frozen 2023 test is unchanged: Top20 **−17.77%** versus SPY **+25.35%**.
 
+## Critical frozen-V7 model-compatibility gate
+
+**The integrated graph branch changes the shared model forward behavior.** In the original Ved V7 model, `relation_score(zeros)` is a learned linear layer (with bias) and its off-diagonal output can contribute to the neighbor pathway even with an all-zero input tensor. Shiv's modified `nodezero_v7/model.py` multiplies `relation_score(relation)` by a nonzero-edge mask, forcing an exactly zero adjacency for missing/zero relationships. This is arguably a more appropriate graph representation, but **it changes inference mathematics for the previously frozen six V7 checkpoints** unless the learned graph biases/neighbor branch happen to be exactly irrelevant.
+
+Therefore:
+1. Preserve the original model implementation as the version of record for frozen 2023 predictions, checkpoint hashes, and `demo_data/v7_frozen_2023`.
+2. Run an explicit before/after checkpoint prediction-equivalence test on saved 2022 or 2023 example inputs (no retraining) if the team wants to claim compatibility. Do not assume it.
+3. Prefer isolating Shiv's graph-aware model variant in a separate class or module, and keep its graph experiments clearly labeled as **new, separately trained**, not the frozen final V7 run.
+4. Do **not** regenerate or overwrite the published frozen 2023 results with the changed forward code. This is a release/merge gate, not a recommendation to tune on the test year.
+
 ## Minimal final check on Perlmutter (owner/authorized collaborator)
 
 ```bash
