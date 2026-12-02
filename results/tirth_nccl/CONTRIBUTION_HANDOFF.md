@@ -13,7 +13,7 @@
 
 ## Verified independent GPU measurements
 
-The 4-GPU, one-node NERSC Slurm job **62382779** completed successfully. The tracked JSON and CSV are `results/tirth_nccl/nccl_4gpu_62382779.json` and `results/tirth_nccl/nccl_summary.csv`.
+The 4-GPU (62382779), 8-GPU (62383404), and 16-GPU (62383474) NERSC NCCL jobs **completed with exit code 0:0**. Their raw JSON files and nine-row `results/tirth_nccl/nccl_summary.csv` are tracked. See `results/tirth_nccl/README.md` for the full 4/8/16 comparison.
 
 | Payload | Mean collective latency | Trial sample SD | Payload / elapsed time |
 |---|---:|---:|---:|
@@ -23,11 +23,11 @@ The 4-GPU, one-node NERSC Slurm job **62382779** completed successfully. The tra
 
 The reported GiB/s uses one tensor payload divided by collective elapsed time, **not** NCCL interconnect bus bandwidth. Results cover one Slurm job with three short trials per size; between-job variance remains unknown.
 
-**Pending at last observed status:** 8-GPU/two-node job **62383404** and 16-GPU/four-node job **62383474** were `PENDING` with no nodes assigned and no verified output JSON. Do not report results, rerun duplicates, or count their node-hours until the jobs actually execute.
+**Repeatability follow-up:** three-task, 4-GPU array **62387375** was last observed partly pending. Inspect individual tasks and their output before claiming completion. The longer repeatability settings differ from the original three-job comparison.
 
 ## Verification evidence
 
-- On Perlmutter with `module load pytorch` (PyTorch **2.13.0+cu130**): `python -m pytest tests -q` reported **87 passed, 1 skipped in 9.93s**.
+- On Perlmutter with `module load pytorch` (PyTorch **2.13.0+cu130**): `python -m pytest tests -q` reported **91 passed, 3 skipped in 12.58s**.
 - In the separate Streamlit dashboard Python environment: `python -m unittest discover -s tests -p 'test_nccl_dashboard.py' -v` reported **1 passed**; it verifies initial render and changing the message-size selector from 64 to 16 MiB.
 - CPU-only NCCL summary tests: `python -m unittest discover -s tests -p 'test_nccl_summary.py' -v` reported **3 passed**.
 - `python -m compileall -q scripts tests nodezero_v6 nodezero_v7` completed without errors.
@@ -37,7 +37,7 @@ The full PyTorch suite skips the optional Streamlit interaction test because tha
 
 ## Review and integration gates
 
-1. When the two queued jobs reach terminal states, inspect Slurm exit codes and saved JSON; add only validated measurements, regenerate the combined CSV, and update the research report.
+1. The 4/8/16-GPU experiment results have been saved and documented. When repeatability tasks finish, inspect their terminal states and JSON before adding between-job results.
 2. Re-run the CPU, PyTorch, and Streamlit checks after any changes.
 3. Review the contributed files and reproducibility limits, then obtain explicit team agreement before merging the feature branch.
 4. Keep teammates' branches, original NERSC working tree, private model checkpoints, credentials, and unrelated untracked files untouched.
@@ -45,4 +45,4 @@ The full PyTorch suite skips the optional Streamlit interaction test because tha
 
 ## Suggested review description
 
-Add independent historical evaluation views, reproducible NCCL all-reduce timing and a Streamlit communication dashboard, with measured 4-GPU evidence and automated tests. The 8- and 16-GPU NCCL follow-up jobs are still pending; no multi-node results are claimed. This is a review handoff, **not** authorization to merge.
+Add independent historical evaluation views, reproducible NCCL all-reduce timing and a Streamlit communication dashboard, with measured 4-, 8-, and 16-GPU evidence and automated tests. The separate repeatability follow-up has not yet been verified as complete. This is a review handoff, **not** authorization to merge.
