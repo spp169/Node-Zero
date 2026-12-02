@@ -102,7 +102,7 @@ table = pd.DataFrame(
 st.dataframe(
     table,
     hide_index=True,
-    width="stretch",
+    use_container_width=True,
 )
 
 st.divider()
@@ -182,7 +182,7 @@ if not filtered.empty:
             [col for col in columns if col in filtered.columns]
         ],
         hide_index=True,
-        width="stretch",
+        use_container_width=True,
     )
 else:
     st.info("No trades available for this strategy.")
