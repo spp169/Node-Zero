@@ -1,7 +1,6 @@
 #!/bin/bash
 #SBATCH -A m4431_g
 #SBATCH -C gpu
-#SBATCH -p gpu_ss11
 #SBATCH --qos=gpu_regular
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=4
