@@ -7,7 +7,7 @@ import torch
 import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel as DDP
 
-from nodezero_v7.model import NodeZeroV7, make_optimizer_v7
+from nodezero_v7.graph_model import NodeZeroV7Graph, make_optimizer_v7
 
 rank = int(os.environ["SLURM_PROCID"])
 world = int(os.environ["SLURM_NTASKS"])
@@ -18,7 +18,7 @@ dist.init_process_group("nccl", rank=rank, world_size=world)
 
 try:
     torch.manual_seed(42)
-    model = NodeZeroV7(
+    model = NodeZeroV7Graph(
         market_features=16,
         news_features=768,
         hidden=64,
