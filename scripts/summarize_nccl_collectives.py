@@ -51,7 +51,7 @@ def main():
         raise ValueError("No measurements found")
     rows.sort(key=lambda r: (r["gpus"], r["message_mib"], r["slurm_job_id"]))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("w", newline="") as handle:
+    with args.out.open("w", newline="\n") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
