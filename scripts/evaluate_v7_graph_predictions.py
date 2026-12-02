@@ -11,7 +11,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from nodezero_v7.graph_dataset import V7GraphNewsDataset
-from nodezero_v7.model import NodeZeroV7
+from nodezero_v7.graph_model import NodeZeroV7Graph
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
         use_news=not config["no_news"],
     )
 
-    model = NodeZeroV7(
+    model = NodeZeroV7Graph(
         market_features=dataset.f,
         news_features=768,
         hidden=config["hidden"],
