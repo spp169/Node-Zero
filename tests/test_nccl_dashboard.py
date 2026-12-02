@@ -8,13 +8,18 @@ CPU-only. Requires the existing Streamlit demo environment.
 import unittest
 from pathlib import Path
 
-from streamlit.testing.v1 import AppTest
+try:
+    from streamlit.testing.v1 import AppTest
+except ImportError:
+    AppTest = None  # PyTorch-only test environments lack optional Streamlit.
+
 
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "scripts" / "pages" / "7_NCCL_Communication_Benchmark.py"
 
 
+@unittest.skipIf(AppTest is None, "Streamlit is not installed in this Python environment")
 class NCCLDashboardTests(unittest.TestCase):
     def test_page_renders_and_selector_changes_payload(self):
         app = AppTest.from_file(str(PAGE), default_timeout=30).run()
