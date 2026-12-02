@@ -9,9 +9,9 @@
 
 **0:40–1:15 — Experiment 011 Model Comparison.** Show `6_Experiment_011_Model_Comparison.py` and its saved prediction records. In the historical AAPL/MSFT five-seed test, price-only classification accuracy was **55.56%**, compared with **58.10%** for price + news (**+2.54 percentage points**). Emphasize that the same dates repeat across seeds, so these are not 630 independent market events; the result does not prove statistical significance, future returns, or profitability. Point to the accompanying news-source audit.
 
-**1:15–2:10 — Independent NCCL communication experiment.** Show `7_NCCL_Communication_Benchmark.py` and the tracked raw JSON. One successful NERSC job (62382779) measured 4-GPU synthetic float32 NCCL SUM all-reduce latency for 1, 16, and 64 MiB payloads: **0.057900, 0.179687, and 0.566866 ms**, respectively. These are *slowest-rank collective timings*, not V7 training speedup, trained-checkpoint inference, or physical interconnect bandwidth. The 8- and 16-GPU follow-up jobs remain pending as of the last observed Slurm query, as does the three-run 4-GPU repeatability array. Do not show imagined scaling data.
+**1:15–2:10 — Independent NCCL communication experiment.** Show `7_NCCL_Communication_Benchmark.py` and the tracked raw JSON. One successful NERSC job (62382779) measured 4-GPU synthetic float32 NCCL SUM all-reduce latency for 1, 16, and 64 MiB payloads: **0.057900, 0.179687, and 0.566866 ms**, respectively. These are *slowest-rank collective timings*, not V7 training speedup, trained-checkpoint inference, or physical interconnect bandwidth. The 8-GPU job (62383404) and 16-GPU job (62383474) completed with exit code 0:0. At 64 MiB, their measured slowest-rank mean collective latencies were **1.703542 ms** and **1.842251 ms** respectively, versus **0.566866 ms** at 4 GPUs. Single-job measurements and different node layouts do not establish causal effects. The separate three-task 4-GPU repeatability array has not yet been verified as complete.
 
-**2:10–3:00 — Verification, limitations, reproducibility.** Show the independent branch's added benchmark tools and automated tests. On Perlmutter's PyTorch environment the team-wide test command reported **87 passed, 1 skipped**; the NCCL Streamlit interaction test passed separately in the Streamlit environment. Point out that one 4-GPU benchmark's recorded elapsed allocation was **22 seconds on one node**, or ~**0.0061 elapsed node-hours before charging rules**. The user's reported overall allocation usage of **~6 of 50 hours** has not been reconciled with Slurm's individual-job evidence and must not be presented as the sum of these personal jobs.
+**2:10–3:00 — Verification, limitations, reproducibility.** Show the independent branch's added benchmark tools and automated tests. On Perlmutter's PyTorch environment the team-wide test command reported **91 passed, 3 skipped**; the NCCL Streamlit interaction test passed separately in the Streamlit environment. Point out that one 4-GPU benchmark's recorded elapsed allocation was **22 seconds on one node**, or ~**0.0061 elapsed node-hours before charging rules**. The user's reported overall allocation usage of **~6 of 50 hours** has not been reconciled with Slurm's individual-job evidence and must not be presented as the sum of these personal jobs.
 
 ## Before marking this complete
 
@@ -19,9 +19,9 @@
 - [x] Experiment 011 comparison view published
 - [x] Four-GPU NCCL raw data, CSV, source, and limitations published
 - [x] NCCL dashboard browser checked and automated interaction verified
-- [x] Full PyTorch test suite reported 87 passed, 1 skipped
-- [ ] Run the new UI tests for the V7 and Experiment 011 pages; record exact result
-- [ ] Collect 8-/16-GPU NCCL output *only after* completed jobs with exit codes are confirmed
+- [x] Full PyTorch test suite reported 91 passed, 3 skipped
+- [x] Both V7 and Experiment 011 Streamlit interaction tests passed (2/2)
+- [x] Validated 8-/16-GPU completed jobs and published their JSON plus 9-row CSV
 - [ ] Collect independently repeated 4-GPU job outputs and publish between-job variation
 - [ ] Re-run all regression suites after final result updates
 - [ ] Obtain accurate NERSC charged usage from the team's allocation reporting source
