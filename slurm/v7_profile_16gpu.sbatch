@@ -6,8 +6,9 @@
 #SBATCH --ntasks-per-node=4
 #SBATCH --cpus-per-task=8
 #SBATCH --gpus-per-node=4
-#SBATCH --time=01:00:00
+#SBATCH --time=00:05:00
 #SBATCH --job-name=v7_profile_16gpu
+# Short profile typically completes in about one minute; 5 minutes was accepted by QOS.
 #SBATCH --output=logs/v7_profile_16gpu_%j.out
 #SBATCH --error=logs/v7_profile_16gpu_%j.err
 set -euo pipefail

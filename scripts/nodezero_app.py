@@ -559,6 +559,86 @@ with tabs[2]:
             "have been published yet."
         )
 
+
+    st.divider()
+    st.markdown("#### Final extended learning-rate study · December 2026")
+    st.caption(
+        "Five paired 30-epoch seeds and a separate 90-epoch training-duration "
+        "control were submitted for 16 A100 GPUs. This section displays "
+        "only verified metrics saved to the repository; a queued job is "
+        "not a measured result."
+    )
+
+    final_all_path = ROOT / "results/v7_scaling/final_lr_all_verified_20261201.csv"
+    final_30_path = ROOT / "results/v7_scaling/final_lr_pairs_30epoch_20261201.csv"
+    final_90_path = ROOT / "results/v7_scaling/final_lr_pairs_90epoch_20261201.csv"
+
+    if final_30_path.exists():
+        final_30 = pd.read_csv(final_30_path)
+        if {"seed", "equal_lr_ic", "separate_lr_ic", "separate_minus_equal_ic"}.issubset(final_30):
+            st.markdown("**Paired learning rates · 30 epochs**")
+            st.bar_chart(
+                final_30.set_index("seed")[["equal_lr_ic", "separate_lr_ic"]],
+                stack=False,
+                x_label="Random seed",
+                y_label="Best 2022 validation Spearman IC",
+            )
+            st.dataframe(final_30.round(6), hide_index=True, width="stretch")
+            if len(final_30) == 5 and final_30["seed"].nunique() == 5:
+                st.metric(
+                    "Five-seed mean (separate minus equal IC)",
+                    f"{final_30['separate_minus_equal_ic'].mean():+.6f}",
+                )
+                st.caption(
+                    "The mean is an exploratory checkpoint-selected validation "
+                    "comparison. It is not a 2023 held-out result or a "
+                    "profitable trading strategy claim."
+                )
+            else:
+                st.info(
+                    f"Only {len(final_30)} of five matched seed pairs "
+                    "have verified CSV results. The five-seed conclusion "
+                    "remains pending."
+                )
+        else:
+            st.warning("The final 30-epoch CSV has unexpected columns.")
+    else:
+        st.info(
+            "The final five-seed CSV has not been published yet. "
+            "The 30-epoch jobs must finish and pass log validation first."
+        )
+
+    if final_90_path.exists():
+        final_90 = pd.read_csv(final_90_path)
+        if {"seed", "equal_lr_ic", "separate_lr_ic"}.issubset(final_90):
+            st.markdown("**Longer training · 90 epochs, seed 42**")
+            st.dataframe(final_90.round(6), hide_index=True, width="stretch")
+            if final_all_path.exists():
+                full = pd.read_csv(final_all_path)
+                need = {"seed", "variant", "epochs_completed",
+                        "best_first30_2022_validation_ic",
+                        "best_after30_2022_validation_ic"}
+                if need.issubset(full):
+                    long = full.loc[
+                        (full["seed"] == 42) & (full["epochs_completed"] == 90),
+                        ["variant", "best_first30_2022_validation_ic",
+                         "best_after30_2022_validation_ic", "best_epoch_zero_based"],
+                    ]
+                    if len(long) == 2:
+                        st.dataframe(long.round(6), hide_index=True, width="stretch")
+                        st.caption(
+                            "For each 90-epoch run, this shows the best validation "
+                            "IC in epochs 1–30 versus 31–90. These are two "
+                            "independent training runs, not a continuation of "
+                            "the previous 30-epoch checkpoint."
+                        )
+        else:
+            st.warning("The final 90-epoch CSV has unexpected columns.")
+    else:
+        st.caption(
+            "90-epoch comparison awaiting both fully validated training logs."
+        )
+
 with tabs[3]:
     st.subheader("Project Scope, Methods & Findings")
     st.write(

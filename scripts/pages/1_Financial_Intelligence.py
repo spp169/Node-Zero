@@ -256,6 +256,14 @@ with ipo:
         "Search official SEC EDGAR filings",
         "https://www.sec.gov/edgar/search/",
     )
+    st.warning(
+        "Headline search is unverified third-party evidence. Search providers "
+        "can return misleading, unrelated, duplicate or incorrectly dated "
+        "results. A headline mentioning an IPO, ticker or offer price "
+        "does NOT establish that an offering occurred. Verify an issuer's "
+        "listing and reported terms against original SEC filings and "
+        "exchange records before presenting them as facts."
+    )
     st.markdown("#### Company history and recently published news")
     st.caption(
         "Search source-linked headlines about the named issuer, including "

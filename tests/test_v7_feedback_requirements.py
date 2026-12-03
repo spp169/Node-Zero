@@ -1,7 +1,9 @@
 """Verify original-feedback requirements in the actual V7 model code."""
 import torch
+import pytest
 
 from nodezero_v7.model import NodeZeroV7, make_optimizer_v7
+from nodezero_v7.graph_model import NodeZeroV7Graph
 
 
 def test_price_and_news_learning_rates_differ():
@@ -20,12 +22,12 @@ def test_price_and_news_learning_rates_differ():
         "graph": 2e-4,
         "head": 3e-4,
     }
-    assert rates["price"] == 3 * rates["news"]
+    assert rates["price"] == pytest.approx(3 * rates["news"], rel=1e-12)
 
 
 def test_zero_relation_tensor_has_no_competitor_effect():
     torch.manual_seed(6)
-    model = NodeZeroV7(
+    model = NodeZeroV7Graph(
         market_features=16, news_features=768,
         hidden=32, heads=4, layers=1, max_history=128,
     ).eval()

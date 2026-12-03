@@ -1,6 +1,59 @@
 # Node Zero — Distributed Historical Financial Research
 
+## Final verified learning-rate findings — December 1, 2026
+
+**Status:** All 12 of 12 runs passed the complete-epoch log validator and the eight new Slurm jobs finished with exit code `0:0`. The two paired CSVs in `results/v7_scaling/` reproduce the validated terminal output (2022 validation only):
+
+- [Five paired seeds, 30 epochs](results/v7_scaling/final_lr_pairs_30epoch_20261201.csv)
+- [Paired seed-42 runs, 90 epochs](results/v7_scaling/final_lr_pairs_90epoch_20261201.csv)
+
+The price branch used learning rate **0.0003** in both variants; the news branch used **0.0003** (equal) or **0.0001** (separate). The V7 Large configuration used 12 Transformer layers, hidden dimension 768, eight heads, 16 GPUs and no training step cap.
+
+| Seed | Equal LR: best validation IC | Separate LR: best validation IC | Separate − equal |
+|---:|---:|---:|---:|
+| 7 | 0.041998 | 0.038263 | −0.003736 |
+| 17 | 0.039131 | 0.034523 | −0.004608 |
+| 42 | 0.038569 | 0.043052 | +0.004483 |
+| 101 | 0.031770 | 0.037839 | +0.006069 |
+| 123 | 0.042773 | 0.034261 | −0.008512 |
+| **Mean** | **0.038848** | **0.037588** | **−0.001261** |
+
+**Interpretation:** The separate-learning-rate variant won 2 of the 5 paired seeds. The mean paired IC difference was −0.001261 (separate minus equal). This does **not** support a consistent benefit from reducing the news learning rate. Differences vary across seeds and the study was exploratory; do not claim statistical significance or real-world trading profitability.
+
+**Longer training:** At seed 42, the best IC values after training to 90 epochs were **identical** to the previously measured 30-epoch maxima: 0.038569 (equal LR) and 0.043052 (separate LR). Neither 90-epoch run improved the best achieved validation IC. A 90-epoch run is a separate training run, **not** a continuation of the earlier 30-epoch checkpoint. Further run details (best epoch, throughput, GPU memory, and first-30-vs-after-30) are in the generated `final_lr_all_verified_20261201.csv` on Perlmutter and have **not** yet been published or individually reviewed in this repository.
+
+**The frozen 2023 evaluation is unchanged:** Top-20 −17.77% versus SPY +25.35%. This LR work is strictly a 2022 checkpoint-selected validation study and is not grounds for revisiting model selection on the 2023 held-out set.
+
+
+> **December 1 status update (from Slurm `sacct -X`):** All eight final jobs `62340567`, `62340568`, `62340569`, `62340570`, `62340571`, `62340573`, `62340574`, and `62340575` are **COMPLETED, ExitCode 0:0**. `squeue -u "$USER"` was empty. Six 30-epoch jobs ran about 13.5 minutes each and two 90-epoch jobs about 40 minutes each. **Model metrics are not yet extracted or validated; conclusions remain pending until the JSONL data are audited.** This status update supersedes earlier notes below describing these jobs as pending.
+
 ---
+
+## December 1, 2026 — Final training and handoff update
+
+**Current verified state:** The 4-GPU utilization profiler (job `62340204`)
+and 16-GPU profiling run (job `62340282`) both completed.
+The four original 30-epoch learning-rate runs (seeds 42 and 123)
+also completed. Eight *additional* 16-GPU training jobs
+(`62340567`–`62340575`, excluding unused job ID `62340572`)
+were **submitted and pending** at the last observed queue check.
+No new validation IC or GPU-utilization measurement is claimed yet.
+
+**[FINAL_HANDOFF_2026_12_01.md](FINAL_HANDOFF_2026_12_01.md)** is the
+step-by-step handoff: verified job IDs, collection commands, paired
+30-/90-epoch study design, curated Git publishing, teammate GPU
+coordination, and final-project evidence checks. Run
+`python scripts/summarize_v7_final_20261201.py` on Perlmutter **only
+after obtaining this documentation branch and after jobs finish**;
+it validates the twelve selected logs and creates small result CSVs.
+The older `scripts/summarize_v7_lr_16gpu.py` covers the original
+four jobs only.
+
+**Final academic deliverables:** [Research report draft](FINAL_PROJECT_REPORT_DRAFT.md) · [15-minute speaking notes](FINAL_PRESENTATION_SPEAKER_NOTES.md) · [Final release audit runner](scripts/final_release_audit.sh). The PowerPoint draft is available as a separate downloadable artifact and is not yet part of the Git repository. New LR findings must not be added until the actual jobs complete and the CSVs pass validation.
+
+The frozen 2023 held-out Top-20 result is unchanged (**−17.77%**,
+versus SPY **+25.35%**). All new learning-rate comparisons use 2022
+validation; do not revisit 2023 to select a new model.
 
 ## V7 Distributed Training and Portfolio Research
 
