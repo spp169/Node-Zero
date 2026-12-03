@@ -40,7 +40,7 @@ companies = pd.DataFrame([
 ])
 
 st.subheader("Documented 2026 IPO Listings")
-st.dataframe(companies, hide_index=True, width="stretch")
+st.dataframe(companies, hide_index=True, use_container_width=True)
 
 st.caption(
     "IPO offer prices are historical offering prices, "
@@ -74,7 +74,7 @@ if snapshot.exists():
         st.dataframe(
             pd.DataFrame(data["quotes"]),
             hide_index=True,
-            width="stretch"
+            use_container_width=True
         )
     else:
         st.warning("The snapshot contains no available quotes.")

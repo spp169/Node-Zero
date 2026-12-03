@@ -1,0 +1,47 @@
+{
+  "method": "Synthetic NCCL all_reduce SUM, float32; max rank wall-time; no dataset or trained checkpoint; measures isolated collectives",
+  "gpu_count": 8,
+  "hostname": "nid008585",
+  "slurm_job_id": "62383404",
+  "timestamp_utc": "2026-12-02T02:41:33.957073+00:00",
+  "pytorch": "2.13.0+cu130",
+  "cuda": "13.0",
+  "warmup": 10,
+  "iterations_per_trial": 30,
+  "trials": 3,
+  "results": [
+    {
+      "message_mib": 1,
+      "per_trial_ms_per_collective": [
+        0.18088972816864649,
+        0.1829403763016065,
+        0.17391412208477655
+      ],
+      "mean_ms_per_collective": 0.17924807551834318,
+      "sample_sd_ms": 0.004731763293413569,
+      "payload_gib_per_s": 5.448105912300656
+    },
+    {
+      "message_mib": 16,
+      "per_trial_ms_per_collective": [
+        0.4714454213778178,
+        0.49027778829137486,
+        0.46487202246983844
+      ],
+      "mean_ms_per_collective": 0.4755317440463437,
+      "sample_sd_ms": 0.013186612869048991,
+      "payload_gib_per_s": 32.85795363953083
+    },
+    {
+      "message_mib": 64,
+      "per_trial_ms_per_collective": [
+        1.6777413586775463,
+        1.6842778772115707,
+        1.7486059417327244
+      ],
+      "mean_ms_per_collective": 1.7035417258739471,
+      "sample_sd_ms": 0.039163365303064385,
+      "payload_gib_per_s": 36.68827070727392
+    }
+  ]
+}
