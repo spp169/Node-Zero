@@ -1,15 +1,15 @@
 # Graph vs. no graph: matched-seed 16-GPU V7 ablation (2022 validation)
 
-**Final consolidated output, December 2, 2026**. Numbers below are rounded to six decimal places from Ved's Perlmutter six-seed metric extraction. Raw full-precision metrics and job logs remain in Perlmutter scratch and have not been committed to Git.
+**Final consolidated output, December 2, 2026**. IC values are displayed to six decimal places; paired differences come from the full-precision Perlmutter extraction, so recomputing a difference from the two displayed rounded columns can differ by 0.000001. Raw full-precision metrics and job logs remain in Perlmutter scratch and have not been committed to Git.
 
 | Seed | Graph best 2022 validation Spearman IC | No graph best IC | Graph − no graph | Training epochs | Graph Slurm | No-graph Slurm |
 |---:|---:|---:|---:|---:|---|---|
 | 7 | 0.033509 | 0.032235 | 0.001274 | 12 / 12 | COMPLETED (`62389868`) | COMPLETED (`62389869`) |
-| 17 | 0.029393 | 0.029609 | -0.000216 | 12 / 12 | COMPLETED (`62389871`) | COMPLETED (`62389874`) |
-| 42 | 0.031318 | 0.026069 | 0.005249 | 12 / 12 | COMPLETED (`62389875`) | COMPLETED (`62419262`) |
+| 17 | 0.029393 | 0.029609 | -0.000217 | 12 / 12 | COMPLETED (`62389871`) | COMPLETED (`62389874`) |
+| 42 | 0.031318 | 0.026069 | 0.005248 | 12 / 12 | COMPLETED (`62389875`) | COMPLETED (`62419262`) |
 | 123 | 0.041531 | 0.040446 | 0.001085 | 12 / 12 | COMPLETED (`62419264`) | COMPLETED (`62419265`) |
-| 101 | 0.043317 | 0.035552 | 0.007765 | 12 / 12 | FAILED_MONITORING (`62450850`) | COMPLETED (`62450851`) |
-| 2026 | 0.040592 | 0.034675 | 0.005917 | 12 / 12 | COMPLETED (`62450852`) | FAILED_MONITORING (`62450853`) |
+| 101 | 0.043317 | 0.035552 | 0.007766 | 12 / 12 | FAILED_MONITORING (`62450850`) | COMPLETED (`62450851`) |
+| 2026 | 0.040592 | 0.034675 | 0.005918 | 12 / 12 | COMPLETED (`62450852`) | FAILED_MONITORING (`62450853`) |
 
 **Summary:** Mean graph IC **0.036610**, mean no-graph IC **0.033098**, mean matched difference **+0.003512**. Graph higher in **5 of 6** matched seeds. Relative mean-IC change: **+10.6%** (0.003512 / 0.033098, calculated from the displayed rounded mean values). The relative figure is **not** a percentage return or an investment performance improvement.
 
