@@ -1,0 +1,2 @@
+seed,epochs,equal_lr_ic,separate_lr_ic,separate_minus_equal_ic
+42,90,0.038569470389726725,0.04305228079163765,0.004482810401910925

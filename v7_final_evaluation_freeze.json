@@ -1,0 +1,49 @@
+{
+  "model": "V7 Large",
+  "layers": 12,
+  "hidden": 768,
+  "checkpoint_selection": "highest 2022 validation Spearman IC",
+  "ensemble": "equal-weight daily percentile ranks",
+  "portfolio": "long-only top 20, equal initial weights",
+  "cost_bps_one_way": 10,
+  "execution": "signal after asof close, enter next open, exit following open",
+  "test_split": "2023",
+  "checkpoints": [
+    {
+      "seed": 42,
+      "job_id": 62112205,
+      "checkpoint": "runs/v7_news_16gpu_large_62112205/best.pt",
+      "sha256": "2d39c0c795e8550fb27d5a251629a543b5830be4b1e4077ef20c66538bf5051b"
+    },
+    {
+      "seed": 7,
+      "job_id": 62114743,
+      "checkpoint": "runs/v7_news_16gpu_large_62114743/best.pt",
+      "sha256": "521be417a00392efa2d391f834b66b61c900ad562309745d1f83746e4c40c7d6"
+    },
+    {
+      "seed": 123,
+      "job_id": 62114744,
+      "checkpoint": "runs/v7_news_16gpu_large_62114744/best.pt",
+      "sha256": "167acdce41a2e7f015cde339b9aa74977d780cd63d295047be7623916e7db944"
+    },
+    {
+      "seed": 2026,
+      "job_id": 62114745,
+      "checkpoint": "runs/v7_news_16gpu_large_62114745/best.pt",
+      "sha256": "20cc32445a2ba2051dba2064aadeb8b597d0dea01da7de9c719f0d572974a191"
+    },
+    {
+      "seed": 314,
+      "job_id": 62114746,
+      "checkpoint": "runs/v7_news_16gpu_large_62114746/best.pt",
+      "sha256": "436a288354eba9ee7af13e7ee54fbc9c4879557c075b86a13cf24062d1fc9e5c"
+    },
+    {
+      "seed": 2718,
+      "job_id": 62114747,
+      "checkpoint": "runs/v7_news_16gpu_large_62114747/best.pt",
+      "sha256": "dfa3e4847c3e62d3732383b983bc344772619a1002838d1f3d9b67c6bb41e67d"
+    }
+  ]
+}

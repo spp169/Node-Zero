@@ -1,0 +1,30 @@
+{
+  "provider": "Yahoo Finance via yfinance (may be delayed)",
+  "retrieved_at_utc": "2026-11-30T18:51:35.557043+00:00",
+  "quotes": [
+    {
+      "Ticker": "AAPL",
+      "Latest available bar": "2026-11-30 00:00:00-05:00",
+      "Close USD": 355.475,
+      "Volume": 18609030
+    },
+    {
+      "Ticker": "NVDA",
+      "Latest available bar": "2026-11-30 00:00:00-05:00",
+      "Close USD": 150.96,
+      "Volume": 143678992
+    },
+    {
+      "Ticker": "ANT",
+      "Latest available bar": "2026-11-30 00:00:00-05:00",
+      "Close USD": 102.14,
+      "Volume": 157982698
+    },
+    {
+      "Ticker": "SPCX",
+      "Latest available bar": "2026-11-30 00:00:00-05:00",
+      "Close USD": 136.47,
+      "Volume": 57848709
+    }
+  ]
+}

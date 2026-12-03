@@ -13,3 +13,20 @@ checkpoints/
 *.hdf5
 slurm-*.out
 slurm-*.err
+
+# Local Python environment
+.venv/
+
+# Synthetic test data
+data/smoke/
+
+# Generated experiment outputs
+runs/
+
+# Historical headline export: keep locally, do not redistribute via GitHub
+demo_data/research_documents.jsonl
+
+# Perlmutter stdout, stderr, nvidia-smi and profile artifacts
+logs/
+*.nsys-rep
+*.ncu-rep

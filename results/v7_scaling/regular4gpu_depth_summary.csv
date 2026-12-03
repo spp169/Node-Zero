@@ -1,0 +1,4 @@
+layers,gpus,seed,epochs_completed,max_steps_per_epoch,per_gpu_batch,mean_dates_per_second_after_warmup,peak_pytorch_allocated_gib,best_2022_validation_spearman_ic,best_epoch_zero_based,metric_file
+6,4,42,12,80,1,74.93319587146593,3.7925472259521484,0.03452819131141551,1,runs/v7_depth_regular4gpu_6layers_seed42_62324685/metrics.jsonl
+12,4,42,12,80,1,38.07255889600541,7.216989994049072,0.02532823911131685,3,runs/v7_depth_regular4gpu_12layers_seed42_62324686/metrics.jsonl
+18,4,42,12,80,1,26.25219495283518,10.644500732421875,0.03431389228312102,1,runs/v7_depth_regular4gpu_18layers_seed42_62325103/metrics.jsonl

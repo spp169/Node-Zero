@@ -1,0 +1,13 @@
+source,target,relationship,weight,effective_date,known_date,source_url
+AMD,NVDA,competitor,1.0,2020-02-04,2020-02-04,https://ir.amd.com/financial-information/sec-filings/content/0000002488-20-000008/amdform10-kfy2019.htm
+AMD,INTC,competitor,1.0,2020-02-04,2020-02-04,https://ir.amd.com/financial-information/sec-filings/content/0000002488-20-000008/amdform10-kfy2019.htm
+NVDA,INTC,competitor,1.0,2020-02-20,2020-02-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/nvda-2020x10k.htm
+NVDA,AVGO,competitor,1.0,2020-02-20,2020-02-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/nvda-2020x10k.htm
+NVDA,QCOM,competitor,1.0,2020-02-20,2020-02-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/nvda-2020x10k.htm
+NVDA,GOOG,competitor,1.0,2020-02-20,2020-02-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/nvda-2020x10k.htm
+MSFT,AMZN,competitor,1.0,2020-07-30,2020-07-30,https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm
+MSFT,GOOG,competitor,1.0,2020-07-30,2020-07-30,https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm
+MSFT,ORCL,competitor,1.0,2020-07-30,2020-07-30,https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm
+MSFT,CRM,competitor,1.0,2020-07-30,2020-07-30,https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm
+MSFT,AAPL,competitor,1.0,2020-07-30,2020-07-30,https://www.sec.gov/Archives/edgar/data/789019/000156459020034944/msft-10k_20200630.htm
+NVDA,TSLA,competitor,1.0,2020-02-20,2020-02-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581020000010/nvda-2020x10k.htm

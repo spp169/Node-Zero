@@ -1,0 +1,3 @@
+source,target,relationship,weight,effective_date,known_date,source_url
+AMD,NVDA,competitor,1.0,2021-01-29,2021-01-29,https://ir.amd.com/financial-information/sec-filings/content/0001628280-21-001185/amd-20201226.htm
+AMD,INTC,competitor,1.0,2021-01-29,2021-01-29,https://ir.amd.com/financial-information/sec-filings/content/0001628280-21-001185/amd-20201226.htm
