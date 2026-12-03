@@ -11,7 +11,7 @@
 | 101 | 0.043317 | 0.035552 | 0.007765 | 12 / 12 | FAILED_MONITORING (`62450850`) | COMPLETED (`62450851`) |
 | 2026 | 0.040592 | 0.034675 | 0.005917 | 12 / 12 | COMPLETED (`62450852`) | FAILED_MONITORING (`62450853`) |
 
-**Summary:** Mean graph IC **0.036610**, mean no-graph IC **0.033098**, mean matched difference **+0.003512**. Graph higher in **5 of 6** matched seeds. Relative IC change: **+10%** rounded to an integer (the full calculation is 10.612027031109971%). The relative figure is **not** a percentage return or an investment performance improvement.
+**Summary:** Mean graph IC **0.036610**, mean no-graph IC **0.033098**, mean matched difference **+0.003512**. Graph higher in **5 of 6** matched seeds. Relative mean-IC change: **+10.6%** (0.003512 / 0.033098, calculated from the displayed rounded mean values). The relative figure is **not** a percentage return or an investment performance improvement.
 
 **Critical caveats:**
 - This is a smaller experimental architecture (4 layers, hidden 256, 16 GPUs; 12 epochs with a 120-training-step cap per epoch), **not** the six-checkpoint V7 Large (12 layers/768 hidden) frozen 2023 evaluation.
