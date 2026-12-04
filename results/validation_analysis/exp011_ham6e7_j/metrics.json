@@ -1,0 +1,791 @@
+{
+  "git_commit": "a2b50bc7ec766f1edc17137171a2abde455e16b4",
+  "torch_version": "2.13.0+cu130",
+  "numpy_version": "2.4.4",
+  "settings": {
+    "d_model": 64,
+    "num_heads": 4,
+    "num_layers": 2,
+    "dropout": 0.3
+  },
+  "class_mapping": {
+    "0": "DOWN",
+    "1": "UP"
+  },
+  "stock_mapping": {
+    "0": "AAPL",
+    "1": "MSFT"
+  },
+  "training_majority_class": 0,
+  "baselines": {
+    "ALL": {
+      "training_majority": {
+        "samples": 126,
+        "accuracy": 0.4603174603174603,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.31521739130434784,
+        "confusion_matrix": [
+          [
+            58,
+            0
+          ],
+          [
+            68,
+            0
+          ]
+        ]
+      },
+      "always_up": {
+        "samples": 126,
+        "accuracy": 0.5396825396825397,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.35051546391752575,
+        "confusion_matrix": [
+          [
+            0,
+            58
+          ],
+          [
+            0,
+            68
+          ]
+        ]
+      }
+    },
+    "AAPL": {
+      "training_majority": {
+        "samples": 63,
+        "accuracy": 0.4603174603174603,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.31521739130434784,
+        "confusion_matrix": [
+          [
+            29,
+            0
+          ],
+          [
+            34,
+            0
+          ]
+        ]
+      },
+      "always_up": {
+        "samples": 63,
+        "accuracy": 0.5396825396825397,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.35051546391752575,
+        "confusion_matrix": [
+          [
+            0,
+            29
+          ],
+          [
+            0,
+            34
+          ]
+        ]
+      }
+    },
+    "MSFT": {
+      "training_majority": {
+        "samples": 63,
+        "accuracy": 0.4603174603174603,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.31521739130434784,
+        "confusion_matrix": [
+          [
+            29,
+            0
+          ],
+          [
+            34,
+            0
+          ]
+        ]
+      },
+      "always_up": {
+        "samples": 63,
+        "accuracy": 0.5396825396825397,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.35051546391752575,
+        "confusion_matrix": [
+          [
+            0,
+            29
+          ],
+          [
+            0,
+            34
+          ]
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 42,
+      "models": {
+        "price": {
+          "selected_epoch": 10,
+          "validation_loss": 0.6833047270774841,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5634920634920635,
+              "balanced_accuracy": 0.53473630831643,
+              "macro_f1": 0.47796610169491527,
+              "confusion_matrix": [
+                [
+                  10,
+                  48
+                ],
+                [
+                  7,
+                  61
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.5714285714285714,
+              "balanced_accuracy": 0.5344827586206896,
+              "macro_f1": 0.42241086587436333,
+              "confusion_matrix": [
+                [
+                  2,
+                  27
+                ],
+                [
+                  0,
+                  34
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5555555555555556,
+              "balanced_accuracy": 0.5349898580121704,
+              "macro_f1": 0.5110864745011087,
+              "confusion_matrix": [
+                [
+                  8,
+                  21
+                ],
+                [
+                  7,
+                  27
+                ]
+              ]
+            }
+          }
+        },
+        "multimodal": {
+          "selected_epoch": 10,
+          "validation_loss": 0.6757369637489319,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.6428571428571429,
+              "balanced_accuracy": 0.6310851926977687,
+              "macro_f1": 0.628221100255721,
+              "confusion_matrix": [
+                [
+                  28,
+                  30
+                ],
+                [
+                  15,
+                  53
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.7301587301587301,
+              "balanced_accuracy": 0.7145030425963489,
+              "macro_f1": 0.711553999461352,
+              "confusion_matrix": [
+                [
+                  15,
+                  14
+                ],
+                [
+                  3,
+                  31
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5555555555555556,
+              "balanced_accuracy": 0.5476673427991887,
+              "macro_f1": 0.5462962962962963,
+              "confusion_matrix": [
+                [
+                  13,
+                  16
+                ],
+                [
+                  12,
+                  22
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "paired": {
+        "ALL": {
+          "fixed": 22,
+          "harmed": 12,
+          "both_correct": 59,
+          "both_wrong": 33
+        },
+        "AAPL": {
+          "fixed": 13,
+          "harmed": 3,
+          "both_correct": 33,
+          "both_wrong": 14
+        },
+        "MSFT": {
+          "fixed": 9,
+          "harmed": 9,
+          "both_correct": 26,
+          "both_wrong": 19
+        }
+      }
+    },
+    {
+      "seed": 123,
+      "models": {
+        "price": {
+          "selected_epoch": 9,
+          "validation_loss": 0.6965395212173462,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5396825396825397,
+              "balanced_accuracy": 0.5114097363083164,
+              "macro_f1": 0.45364832535885163,
+              "confusion_matrix": [
+                [
+                  9,
+                  49
+                ],
+                [
+                  9,
+                  59
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.5555555555555556,
+              "balanced_accuracy": 0.5172413793103449,
+              "macro_f1": 0.3875,
+              "confusion_matrix": [
+                [
+                  1,
+                  28
+                ],
+                [
+                  0,
+                  34
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5238095238095238,
+              "balanced_accuracy": 0.5055780933062881,
+              "macro_f1": 0.48641304347826086,
+              "confusion_matrix": [
+                [
+                  8,
+                  21
+                ],
+                [
+                  9,
+                  25
+                ]
+              ]
+            }
+          }
+        },
+        "multimodal": {
+          "selected_epoch": 8,
+          "validation_loss": 0.6898947954177856,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5317460317460317,
+              "balanced_accuracy": 0.5129310344827587,
+              "macro_f1": 0.4925943621595795,
+              "confusion_matrix": [
+                [
+                  16,
+                  42
+                ],
+                [
+                  17,
+                  51
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.6031746031746031,
+              "balanced_accuracy": 0.5740365111561866,
+              "macro_f1": 0.521712723959915,
+              "confusion_matrix": [
+                [
+                  6,
+                  23
+                ],
+                [
+                  2,
+                  32
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.4603174603174603,
+              "balanced_accuracy": 0.45182555780933065,
+              "macro_f1": 0.44907407407407407,
+              "confusion_matrix": [
+                [
+                  10,
+                  19
+                ],
+                [
+                  15,
+                  19
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "paired": {
+        "ALL": {
+          "fixed": 12,
+          "harmed": 13,
+          "both_correct": 55,
+          "both_wrong": 46
+        },
+        "AAPL": {
+          "fixed": 5,
+          "harmed": 2,
+          "both_correct": 33,
+          "both_wrong": 23
+        },
+        "MSFT": {
+          "fixed": 7,
+          "harmed": 11,
+          "both_correct": 22,
+          "both_wrong": 23
+        }
+      }
+    },
+    {
+      "seed": 456,
+      "models": {
+        "price": {
+          "selected_epoch": 23,
+          "validation_loss": 0.685767650604248,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5555555555555556,
+              "balanced_accuracy": 0.5413286004056795,
+              "macro_f1": 0.5324675324675324,
+              "confusion_matrix": [
+                [
+                  21,
+                  37
+                ],
+                [
+                  19,
+                  49
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.5873015873015873,
+              "balanced_accuracy": 0.5567951318458417,
+              "macro_f1": 0.49444444444444446,
+              "confusion_matrix": [
+                [
+                  5,
+                  24
+                ],
+                [
+                  2,
+                  32
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5238095238095238,
+              "balanced_accuracy": 0.5258620689655172,
+              "macro_f1": 0.5236895161290323,
+              "confusion_matrix": [
+                [
+                  16,
+                  13
+                ],
+                [
+                  17,
+                  17
+                ]
+              ]
+            }
+          }
+        },
+        "multimodal": {
+          "selected_epoch": 8,
+          "validation_loss": 0.6850080490112305,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5952380952380952,
+              "balanced_accuracy": 0.5806288032454361,
+              "macro_f1": 0.5725972730295976,
+              "confusion_matrix": [
+                [
+                  23,
+                  35
+                ],
+                [
+                  16,
+                  52
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.6666666666666666,
+              "balanced_accuracy": 0.6404665314401623,
+              "macro_f1": 0.6100795755968169,
+              "confusion_matrix": [
+                [
+                  9,
+                  20
+                ],
+                [
+                  1,
+                  33
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5238095238095238,
+              "balanced_accuracy": 0.52079107505071,
+              "macro_f1": 0.52079107505071,
+              "confusion_matrix": [
+                [
+                  14,
+                  15
+                ],
+                [
+                  15,
+                  19
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "paired": {
+        "ALL": {
+          "fixed": 16,
+          "harmed": 11,
+          "both_correct": 59,
+          "both_wrong": 40
+        },
+        "AAPL": {
+          "fixed": 7,
+          "harmed": 2,
+          "both_correct": 35,
+          "both_wrong": 19
+        },
+        "MSFT": {
+          "fixed": 9,
+          "harmed": 9,
+          "both_correct": 24,
+          "both_wrong": 21
+        }
+      }
+    },
+    {
+      "seed": 789,
+      "models": {
+        "price": {
+          "selected_epoch": 2,
+          "validation_loss": 0.6857245564460754,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5396825396825397,
+              "balanced_accuracy": 0.5139452332657201,
+              "macro_f1": 0.4688953488372093,
+              "confusion_matrix": [
+                [
+                  11,
+                  47
+                ],
+                [
+                  11,
+                  57
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.5396825396825397,
+              "balanced_accuracy": 0.5,
+              "macro_f1": 0.35051546391752575,
+              "confusion_matrix": [
+                [
+                  0,
+                  29
+                ],
+                [
+                  0,
+                  34
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5396825396825397,
+              "balanced_accuracy": 0.5278904665314401,
+              "macro_f1": 0.5223529411764706,
+              "confusion_matrix": [
+                [
+                  11,
+                  18
+                ],
+                [
+                  11,
+                  23
+                ]
+              ]
+            }
+          }
+        },
+        "multimodal": {
+          "selected_epoch": 2,
+          "validation_loss": 0.684781551361084,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5634920634920635,
+              "balanced_accuracy": 0.5334685598377282,
+              "macro_f1": 0.4696563863166756,
+              "confusion_matrix": [
+                [
+                  9,
+                  49
+                ],
+                [
+                  6,
+                  62
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.5396825396825397,
+              "balanced_accuracy": 0.5,
+              "macro_f1": 0.35051546391752575,
+              "confusion_matrix": [
+                [
+                  0,
+                  29
+                ],
+                [
+                  0,
+                  34
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5873015873015873,
+              "balanced_accuracy": 0.5669371196754563,
+              "macro_f1": 0.5460088691796009,
+              "confusion_matrix": [
+                [
+                  9,
+                  20
+                ],
+                [
+                  6,
+                  28
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "paired": {
+        "ALL": {
+          "fixed": 5,
+          "harmed": 2,
+          "both_correct": 66,
+          "both_wrong": 53
+        },
+        "AAPL": {
+          "fixed": 0,
+          "harmed": 0,
+          "both_correct": 34,
+          "both_wrong": 29
+        },
+        "MSFT": {
+          "fixed": 5,
+          "harmed": 2,
+          "both_correct": 32,
+          "both_wrong": 24
+        }
+      }
+    },
+    {
+      "seed": 2026,
+      "models": {
+        "price": {
+          "selected_epoch": 19,
+          "validation_loss": 0.6789892315864563,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5793650793650794,
+              "balanced_accuracy": 0.5595841784989858,
+              "macro_f1": 0.5396705038946715,
+              "confusion_matrix": [
+                [
+                  18,
+                  40
+                ],
+                [
+                  13,
+                  55
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.5714285714285714,
+              "balanced_accuracy": 0.5420892494929006,
+              "macro_f1": 0.4834497418767082,
+              "confusion_matrix": [
+                [
+                  5,
+                  24
+                ],
+                [
+                  3,
+                  31
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.5873015873015873,
+              "balanced_accuracy": 0.577079107505071,
+              "macro_f1": 0.5743243243243243,
+              "confusion_matrix": [
+                [
+                  13,
+                  16
+                ],
+                [
+                  10,
+                  24
+                ]
+              ]
+            }
+          }
+        },
+        "multimodal": {
+          "selected_epoch": 10,
+          "validation_loss": 0.6793019771575928,
+          "groups": {
+            "ALL": {
+              "samples": 126,
+              "accuracy": 0.5714285714285714,
+              "balanced_accuracy": 0.561105476673428,
+              "macro_f1": 0.557952182952183,
+              "confusion_matrix": [
+                [
+                  25,
+                  33
+                ],
+                [
+                  21,
+                  47
+                ]
+              ]
+            },
+            "AAPL": {
+              "samples": 63,
+              "accuracy": 0.6507936507936508,
+              "balanced_accuracy": 0.6308316430020284,
+              "macro_f1": 0.6158536585365854,
+              "confusion_matrix": [
+                [
+                  11,
+                  18
+                ],
+                [
+                  4,
+                  30
+                ]
+              ]
+            },
+            "MSFT": {
+              "samples": 63,
+              "accuracy": 0.49206349206349204,
+              "balanced_accuracy": 0.4913793103448276,
+              "macro_f1": 0.4909090909090909,
+              "confusion_matrix": [
+                [
+                  14,
+                  15
+                ],
+                [
+                  17,
+                  17
+                ]
+              ]
+            }
+          }
+        }
+      },
+      "paired": {
+        "ALL": {
+          "fixed": 14,
+          "harmed": 15,
+          "both_correct": 58,
+          "both_wrong": 39
+        },
+        "AAPL": {
+          "fixed": 9,
+          "harmed": 4,
+          "both_correct": 32,
+          "both_wrong": 18
+        },
+        "MSFT": {
+          "fixed": 5,
+          "harmed": 11,
+          "both_correct": 26,
+          "both_wrong": 21
+        }
+      }
+    }
+  ]
+}
