@@ -1,0 +1,8 @@
+JobID             State    Elapsed ExitCode                                                                                                                AllocTRES 
+------------ ---------- ---------- -------- ------------------------------------------------------------------------------------------------------------------------ 
+62698963      COMPLETED   00:01:30      0:0                                        billing=512,cpu=512,energy=147938,gres/gpu:a100=16,gres/gpu=16,mem=919208M,node=4 
+62699238      COMPLETED   00:01:27      0:0                                        billing=512,cpu=512,energy=141254,gres/gpu:a100=16,gres/gpu=16,mem=919208M,node=4 
+62699239      COMPLETED   00:01:26      0:0                                        billing=512,cpu=512,energy=144075,gres/gpu:a100=16,gres/gpu=16,mem=919208M,node=4 
+62699240      COMPLETED   00:01:25      0:0                                        billing=512,cpu=512,energy=153500,gres/gpu:a100=16,gres/gpu=16,mem=919208M,node=4 
+62699241      COMPLETED   00:01:23      0:0                                        billing=512,cpu=512,energy=166327,gres/gpu:a100=16,gres/gpu=16,mem=919208M,node=4 
+62699242      COMPLETED   00:01:22      0:0                                        billing=512,cpu=512,energy=145915,gres/gpu:a100=16,gres/gpu=16,mem=919208M,node=4 
