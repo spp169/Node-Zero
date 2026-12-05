@@ -1,0 +1,4 @@
+lookback_trading_days,mean_daily_rank_ic,validation_dates,mean_eligible_stocks
+5,0.001319,246,121.35
+20,0.010706,246,121.22
+60,0.013065,246,120.79

@@ -1,5 +1,28 @@
 # Node Zero — Distributed Historical Financial Research
 
+## December 5, 2026 — matched architecture and momentum results
+
+The smaller V7 experiment (4 layers, hidden 256, 16 A100 GPUs, 12 epochs, six matched seeds) is separate from V7 Large and the frozen 2023 test.
+
+| Strategy | 2022 mean daily rank IC |
+|---|---:|
+| 5-day momentum | 0.001319 |
+| 20-day momentum | 0.010706 |
+| 60-day momentum | 0.013065 |
+| Price-only Transformer | 0.032859 |
+| Price + news | 0.033098 |
+| Price + news + graph | 0.036610 |
+
+The Transformer values are averages of best validation-epoch IC across seeds. Momentum uses the same validation dates and next-day return target, but historical endpoint eligibility can change the stock subset. Adding news improved 3/6 seeds; adding graph to the news model improved 5/6 (mean paired difference +0.003512; unadjusted exact sign-flip p = 0.06250). These findings are exploratory, not proof of significance or trading profitability.
+
+- [Six-seed baseline evidence](experiments/v7_price_baseline/)
+- [Three-model comparison and statistical limitations](results/v7_scaling/three_model_ablation_20261205.md)
+- [Reproduced momentum baseline](results/v7_scaling/momentum_baseline_20261205.md)
+
+The original frozen 2023 V7 Large Top-20 return remains −17.77% versus SPY +25.35%. No new test evaluation was performed. The graph extension is implemented separately in `nodezero_v7/graph_model.py`; references below to a zero-valued graph placeholder concern the earlier architecture.
+
+---
+
 ## Final verified learning-rate findings — December 1, 2026
 
 **Status:** All 12 of 12 runs passed the complete-epoch log validator and the eight new Slurm jobs finished with exit code `0:0`. The two paired CSVs in `results/v7_scaling/` reproduce the validated terminal output (2022 validation only):
